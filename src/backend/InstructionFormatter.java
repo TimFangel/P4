@@ -1,7 +1,12 @@
 package backend;
 
 public final class InstructionFormatter {
-    private InstructionFormatter() {}
+    static final String COMMENT_CHARACTER = "#";
+    static final int INS_LEN = 9; // max instruction length
+    static final int ARG_LEN = 4; // max argument length
+
+    private InstructionFormatter() {
+    }
 
     public static String format(String str, String comment) {
         String[] commentArr = comment.split("\n");
@@ -25,7 +30,7 @@ public final class InstructionFormatter {
 
         // Add extra comments
         for (; i < comments.length; i++) {
-            result.deleteCharAt(result.length()-1);
+            result.deleteCharAt(result.length() - 1);
             result.append("; ").append(comments[i].strip()).append("\n");
         }
 
@@ -33,11 +38,8 @@ public final class InstructionFormatter {
     }
 
     private static String formatString(String line, String comment) {
-        final int insLen = 9;
-        final int argLen = 4;
-
         // format: ins arg, arg, arg ; com
-        String format = "%-" + insLen + "s %" + argLen + "s %" + argLen + "s %" + argLen + "s %s";
+        String format = "%-" + INS_LEN + "s %" + ARG_LEN + "s %" + ARG_LEN + "s %" + ARG_LEN + "s %s";
 
         String com = "";
         StringBuilder newLine = new StringBuilder();
@@ -46,7 +48,7 @@ public final class InstructionFormatter {
 
         // Get comment if exists
         if (!comment.isBlank()) {
-            com = "; " + comment;
+            com = COMMENT_CHARACTER + " " + comment;
         }
 
         // Format based on amount of arguments
@@ -67,7 +69,7 @@ public final class InstructionFormatter {
         }
 
         // Remove excess whitespaces
-        int commentStartIndex = insLen + argLen * 3 + 4;
+        int commentStartIndex = INS_LEN + ARG_LEN * 3 + 4;
         while (newLine.length() > commentStartIndex && newLine.charAt(commentStartIndex) == ' ') {
             newLine.deleteCharAt(commentStartIndex);
         }

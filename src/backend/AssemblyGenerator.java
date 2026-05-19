@@ -12,10 +12,8 @@ import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
 
 // TODO:
-// setup core?
 // TIMG0_WDT_WKEY_REG
 // ComponentProcessor
-// idents
 
 public class AssemblyGenerator {
     static int nextLabelNumber = 0;
@@ -34,11 +32,7 @@ public class AssemblyGenerator {
             writer.newLine();
 
             for (BasicBlock block : cfg.getBlocks()) {
-                // Block name
-                writer.write("; B" + block.getId());
-                writer.newLine();
-
-                // Add entry label
+                // Add entry label and coprocessor setup
                 if (cfg.getEntry().equals(block)) {
                     writer.write("app_main:");
                     writer.newLine();
