@@ -14,6 +14,8 @@ import ir.cfg.ControlFlowGraph;
 // TODO:
 // setup core?
 // TIMG0_WDT_WKEY_REG
+// ComponentProcessor
+// idents
 
 public class AssemblyGenerator {
     static int nextLabelNumber = 0;
@@ -39,6 +41,9 @@ public class AssemblyGenerator {
                 // Add entry label
                 if (cfg.getEntry().equals(block)) {
                     writer.write("app_main:");
+                    writer.newLine();
+
+                    writer.write(writeCoprocessorSetup());
                     writer.newLine();
                 }
 
@@ -66,5 +71,15 @@ public class AssemblyGenerator {
         string.append(".literal_position\n"); // Set position of large constants to here (move after func if necessary)
 
         return string.toString();
+    }
+
+    private String writeCoprocessorSetup() {
+        StringBuilder string = new StringBuilder();
+
+        string.append("movi    a2, 2\n"); // Select coprocessor 1 (zero indexed)
+        string.append("wsr     a2, CPENABLE\n"); // Enable coprocessors with a2
+        string.append("rsync"); // Confirm change with synchronization
+
+        return InstructionFormatter.format(string.toString(), "Coprocessor setup");
     }
 }

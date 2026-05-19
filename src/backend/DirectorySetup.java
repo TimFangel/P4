@@ -1,16 +1,41 @@
 package backend;
 
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+
+import exception.DirectoryException;
+
 import java.nio.file.Files;
 
 public class DirectorySetup {
     static final String C_MAKE_FILE = "CMakeLists.txt";
 
     private DirectorySetup() {
+    }
+
+    public static void deleteDirectory(String folder) {
+        deleteDirectory(new File(folder));
+    }
+
+    public static void deleteDirectory(File file) {
+
+        // Recursively delete files
+        for (File subfile : file.listFiles()) {
+
+            if (subfile.isDirectory()) {
+                deleteDirectory(subfile);
+            }
+
+            // delete files and empty folders
+            if (!subfile.delete()) {
+                throw new DirectoryException("Could not delete file: " + file.getAbsolutePath());
+            }
+
+        }
     }
 
     public static void create(String outputFolder, String mainFolder, String name) throws IOException {

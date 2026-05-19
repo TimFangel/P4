@@ -3,16 +3,18 @@ functions {
 }
 
 setup {
-    component x {
-        port: 2;
-        protocol: digital;
-        interval: 1000;
-        direction: output;
-
-        bool x = false;
-    }    
+    //component x {
+    //    port: 2;
+    //    protocol: digital;
+    //    interval: 1000;
+    //    direction: output;
+    //
+    //    bool x = false;
+    //}    
 }
 
 main {
-    bool a = x.x;
+    //bool a = x.x;
+    int a = 0;
+    a = a + 1;
 }

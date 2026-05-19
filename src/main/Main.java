@@ -25,6 +25,9 @@ public class Main {
 
         String fileName = args[0].replaceAll(".*/|\\.[^.]+$", "");
 
+        // Delete output directory if it exists
+        DirectorySetup.deleteDirectory(OUTPUT_DIR);
+
         try {
             // --- Directory setup ---
             DirectorySetup.create(OUTPUT_DIR, MAIN_DIR, fileName);
