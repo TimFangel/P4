@@ -8,6 +8,10 @@ public final class InstructionFormatter {
     private InstructionFormatter() {
     }
 
+    public static String getCommentCharacter() {
+        return COMMENT_CHARACTER;
+    }
+
     public static String format(String str, String comment) {
         String[] commentArr = comment.split("\n");
         return format(str, commentArr);

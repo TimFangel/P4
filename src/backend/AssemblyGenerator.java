@@ -59,7 +59,7 @@ public class AssemblyGenerator {
     private String writeHeader() {
         StringBuilder string = new StringBuilder();
 
-        string.append("; ESP compiler setup\n");
+        string.append(InstructionFormatter.getCommentCharacter() + " ESP compiler setup\n");
         string.append(".section .text\n"); // Set following section (everything) to instructions (text)
         string.append(".global app_main\n"); // Set app_main as a global function so a compiler can see it
         string.append(".literal_position\n"); // Set position of large constants to here (move after func if necessary)
@@ -70,9 +70,9 @@ public class AssemblyGenerator {
     private String writeCoprocessorSetup() {
         StringBuilder string = new StringBuilder();
 
-        string.append("movi    a2, 2\n"); // Select coprocessor 1 (zero indexed)
-        string.append("wsr     a2, CPENABLE\n"); // Enable coprocessors with a2
-        string.append("rsync"); // Confirm change with synchronization
+        string.append("MOVI a2, 2\n"); // Select coprocessor 1 (zero indexed)
+        string.append("WSR a2, CPENABLE\n"); // Enable coprocessors with a2
+        string.append("RSYNC"); // Confirm change with synchronization
 
         return InstructionFormatter.format(string.toString(), "Coprocessor setup");
     }
