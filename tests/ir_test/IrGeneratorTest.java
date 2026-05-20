@@ -8,18 +8,30 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import exception.TypeCastException;
+import frontend.abstract_syntax.expression.Cast;
+import frontend.abstract_syntax.expression.FuncCall;
+import frontend.abstract_syntax.expression.MemberAccess;
 import frontend.abstract_syntax.expression.Operand;
+import frontend.abstract_syntax.expression.VarExpr;
 import frontend.abstract_syntax.expression.arith_expression.ArithBinaryOpExpr;
 import frontend.abstract_syntax.expression.arith_expression.ArithUnaryOpExpr;
+import frontend.abstract_syntax.expression.bool_expression.BoolBinaryOpExpr;
+import frontend.abstract_syntax.expression.bool_expression.BoolUnaryOpExpr;
 import frontend.abstract_syntax.expression.enums.ArithBinaryOp;
 import frontend.abstract_syntax.expression.enums.ArithUnaryOp;
+import frontend.abstract_syntax.expression.enums.BoolBinaryOp;
+import frontend.abstract_syntax.expression.enums.BoolUnaryOp;
+import frontend.abstract_syntax.statement.Decl;
 import frontend.abstract_syntax.type.Type;
 import frontend.abstract_syntax.value.Bool;
 import frontend.abstract_syntax.value.FloatNum;
 import frontend.abstract_syntax.value.IntNum;
+import frontend.symbol_table.FunctionSymbol;
 import frontend.symbol_table.VariableSymbol;
 import ir.IrFunction;
 import ir.IrGenerator;
+import ir.IrInstruction;
+import ir.IrInstructionInterface;
 import ir.IrValue;
 
 class IrGeneratorTest {
@@ -115,9 +127,6 @@ class IrGeneratorTest {
         Assertions.assertEquals("t0", temp0.getName());
         Assertions.assertEquals(Type.INT_T, temp0.getType());
 
-        Assertions.assertNotEquals("t7", temp0.getName());
-        Assertions.assertNotEquals(Type.BOOL_T, temp0.getType());
-
     }
 
     // Declare function first, then find scope
@@ -125,11 +134,8 @@ class IrGeneratorTest {
     @Test
     void testCreateIr() throws Exception {
 
-        // Declare parameter for function
         IrValue paramIrValue = new IrValue("x", Type.INT_T);
 
-        // Declare instance of IrFunction called newFunction with name, parameter and
-        // return type
         IrFunction newFunction = new IrFunction("funcTest", paramIrValue,
                 Type.INT_T);
 
@@ -143,26 +149,23 @@ class IrGeneratorTest {
         // Sets the newFunction to currentFunctionField
         currentFunctionField.set(irGenerator, newFunction);
 
-        // Store value of newCurrentFunctionField in
-        IrFunction tempField = (IrFunction) currentFunctionField.get(irGenerator);
+        IrInstruction irInstruction = new IrInstruction(null, paramIrValue, paramIrValue, paramIrValue);
 
-        // Verify that name and type of parameter is correct
-        Assertions.assertEquals("x", paramIrValue.getName());
-        Assertions.assertEquals(Type.INT_T, paramIrValue.getType());
+        // Creates access to private method CreateIr
+        Method createIrMethod = IrGenerator.class.getDeclaredMethod("createIr", IrInstructionInterface.class);
 
-        // Verify that function name and return type is correct
-        Assertions.assertEquals("funcTest", tempField.getFuncName());
-        Assertions.assertEquals(Type.INT_T, tempField.getRetType());
+        createIrMethod.setAccessible(true);
 
-        Assertions.assertNotNull(irGenerator.getCurrentFunction());
+        createIrMethod.invoke(irGenerator, irInstruction);
 
+        Assertions.assertTrue(newFunction.getFuncBody().contains(irInstruction));
     }
 
     // Public method, does not need reflection
     // Valid values: Int, float and bool
     @Test
     void testGenerateValueInt() throws Exception {
-
+        // Expr. The AST node
         IntNum intNum = new IntNum(10);
 
         IrValue resultInt = irGenerator.generateValue(intNum);
@@ -174,7 +177,6 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateValueFloat() throws Exception {
-
         FloatNum floatNum = new FloatNum(12.5f);
 
         IrValue resultFloat = irGenerator.generateValue(floatNum);
@@ -185,7 +187,6 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateValueBool() throws Exception {
-
         Bool bool = new Bool(true);
 
         IrValue resultBool = irGenerator.generateValue(bool);
@@ -194,7 +195,6 @@ class IrGeneratorTest {
 
     }
 
-    // LAV TEST FOR GENERATE EPXR
     @Test
     void testGenerateExprArithBinaryOpExp() throws Exception {
 
@@ -206,31 +206,161 @@ class IrGeneratorTest {
 
         ArithBinaryOpExpr arithBinaryOpExpr = new ArithBinaryOpExpr(0, ArithBinaryOp.ADD, leftOperand, rightOperand);
 
-        IrValue addOpIrValue = irGenerator.generateExpr(arithBinaryOpExpr);
+        // irGenerator generates the expr
+        IrValue result = irGenerator.generateExpr(arithBinaryOpExpr);
 
-        Assertions.assertEquals("t0", addOpIrValue.getName()); // t0 = 10 + 20
-        Assertions.assertEquals(Type.INT_T, addOpIrValue.getType());
+        Assertions.assertEquals("t0", result.getName()); // t0 = 10 + 20
+        Assertions.assertEquals(Type.INT_T, result.getType());
 
+        // Verify that only ONE Ir Instruction was added to the scope
+        // Only used when there is a function body
+        // Extended from createIr
+        Assertions.assertEquals(1, irGenerator.getCurrentFunction().getFuncBody().size());
     }
 
     @Test
     void testGenerateExprArithUnaryOpExp() throws Exception {
 
-        IntNum leftIntNum = new IntNum(10);
-        Operand leftOperand = new Operand(0, leftIntNum);
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, operand);
 
-        IntNum righIntNum = new IntNum(20);
-        Operand rightOperand = new Operand(0, righIntNum);
+        IrValue result = irGenerator.generateExpr(arithUnaryOpExpr);
 
-        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, leftOperand);
+        Assertions.assertEquals("10", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
 
-        IrValue negLeftOperand = irGenerator.generateExpr(arithUnaryOpExpr);
-
-        Assertions.assertEquals("10", negLeftOperand.getName());
+        // Verify that NO Ir instruction was created
+        Assertions.assertEquals(1, irGenerator.getCurrentFunction().getFuncBody().size());
 
     }
 
+    @Test
+    void testGenerateExprBoolBinaryOpExpr() throws Exception {
+        Bool leftBool = new Bool(true);
+        Operand leftOperand = new Operand(0, leftBool);
+
+        Bool rightBool = new Bool(true);
+        Operand rightOperand = new Operand(0, rightBool);
+
+        BoolBinaryOpExpr boolBinaryOpExpr = new BoolBinaryOpExpr(0, BoolBinaryOp.AND, leftOperand, rightOperand);
+
+        IrValue result = irGenerator.generateExpr(boolBinaryOpExpr);
+
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.BOOL_T, result.getType());
+        Assertions.assertEquals(1, irGenerator.getCurrentFunction().getFuncBody().size());
+
+    }
+
+    @Test
+    void testGenerateBoolUnaryOpExpr() throws Exception {
+        Bool Bool = new Bool(true);
+        Operand operand = new Operand(0, Bool);
+
+        BoolUnaryOpExpr boolUnaryOpExpr = new BoolUnaryOpExpr(0, BoolUnaryOp.NOT, operand);
+
+        IrValue result = irGenerator.generateExpr(boolUnaryOpExpr);
+
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.BOOL_T, result.getType());
+        Assertions.assertEquals(0, irGenerator.getCurrentFunction().getFuncBody().size());
+
+    }
+
+    @Test
+    void testGenerateExprOperand() throws Exception {
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        IrValue result = irGenerator.generateExpr(operand);
+
+        Assertions.assertEquals("10", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
+
+    }
+
+    @Test
+    void testGenerateExprTypeCast() {
+        FloatNum floatNum = new FloatNum(10.5f);
+        Operand operand = new Operand(0, floatNum);
+
+        Cast cast = new Cast(0, Type.INT_T, operand);
+
+        IrValue result = irGenerator.generateExpr(cast);
+
+        Assertions.assertEquals(Type.INT_T, result.getType());
+
+    }
+
+    @Test
+    void testGenerateFuncCall() throws Exception {
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        FunctionSymbol functionSymbol = new FunctionSymbol("x", Type.INT_T);
+
+        // Initialize func parameter and connect them to function symbol
+        VariableSymbol functionParamVarSymbol = new VariableSymbol("parameterVariable", Type.INT_T);
+        functionSymbol.setParameterSymbolRef(functionParamVarSymbol);
+
+        // FuncCall = AST builder for function call
+        FuncCall funcCall = new FuncCall(0, "func", operand);
+
+        funcCall.setFunctionSymbolRef(functionSymbol);
+
+        IrValue result = irGenerator.generateExpr(funcCall);
+
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
+
+    }
+
+    @Test
+    void testGenerateExprVarExpr() {
+        VariableSymbol variableSymbol = new VariableSymbol("x", Type.INT_T);
+
+        // Set a temp name to verify later
+        variableSymbol.setIrName("t0");
+
+        VarExpr varExpr = new VarExpr(0, "x");
+
+        varExpr.setSymbolRef(variableSymbol);
+
+        IrValue result = irGenerator.generateExpr(varExpr);
+
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
+    }
+
+    @Test
+    void testGenerateExprMemberAccess() {
+        VariableSymbol variableSymbol = new VariableSymbol("x", Type.INT_T);
+
+        variableSymbol.setIrName("t0");
+        MemberAccess memberAccess = new MemberAccess(0, "x", "y");
+
+        memberAccess.setSymbolRef(variableSymbol);
+
+        IrValue result = irGenerator.generateExpr(memberAccess);
+
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
+    }
     // LAV TEST FOR GENERATE STM
+
+    @Test
+    void testGenerateStmtDecl() throws Exception {
+        VariableSymbol variableSymbol = new VariableSymbol("x", Type.INT_T);
+
+        IntNum intNum = new IntNum(10);
+
+        Decl decl = new Decl(0, Type.INT_T, "x", intNum);
+
+        decl.setSymbolRef(variableSymbol);
+
+        IrValue result = irGenerator.generateStmt(decl);
+    }
 
     // LAV TEST FOR GENERATE PROGRAM
 
