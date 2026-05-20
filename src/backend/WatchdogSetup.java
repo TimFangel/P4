@@ -8,6 +8,7 @@ public class WatchdogSetup {
     static boolean writeGlobalLiterals = false;
     static final String WDT_WRITE_KEY = "0x050D83AA1";
     static final String WDT_FEED_VALUE = "0x800000000";
+    static final String WDT_PRESCALAR_MAX = "0xFFFF";
 
     private WatchdogSetup() {
     }
@@ -70,6 +71,7 @@ public class WatchdogSetup {
             comments.append("Global write key\n");
             string.append(".set WDT_FEED_VALUE " + WDT_FEED_VALUE + "\n"); // Feed value (global)
             comments.append("Global feed value\n");
+            string.append(".set WDT_PRESCALAR_MAX " + WDT_PRESCALAR_MAX + "\n");
         }
 
         // Local literals
@@ -93,7 +95,7 @@ public class WatchdogSetup {
         } else {
             comments.append("Disable watchdog\n\n\n");
         }
-        string.append(changeWatchdogConfiguration(name, config, prescalar, state));
+        string.append(changeWatchdogConfiguration(name, prescalar, state));
 
         // Enable write protection again
         comments.append("Enable write protection\n\n\n");
@@ -155,15 +157,16 @@ public class WatchdogSetup {
         return string.toString();
     }
 
-    private static String changeWatchdogConfiguration(WatchdogName name, String config, String prescalar,
+    private static String changeWatchdogConfiguration(WatchdogName name, String prescalar,
             WatchdogState state) {
         StringBuilder string = new StringBuilder();
 
         // Enable or disable watchdog
         int enableBit = state == WatchdogState.ENABLE ? 1 : 0;
 
+        // Calculate configuration and load it
         if (name == WatchdogName.MWDT0) {
-            //
+            // Set reset system on stage 2
             int msb = enableBit << 15; // bit 31
             msb += 0b00_00_11_00_0_0_0001_000; // bit 16-30
             int lsb = 0b1_1_00000000000000; // bit 15 and 14
@@ -171,11 +174,24 @@ public class WatchdogSetup {
             string.append("CONST16 a14, " + msb + "\n"); // Insert configuration msb
             string.append("CONST16 a14, " + lsb + "\n"); // Insert configuration msb
         } else {
+            // Set default state (no action on expiration)
+            int msb = enableBit << 15; // bit 31
+            msb += 0b000_000_000_000_0_0_0; // bit 16-30
+            int lsb = 0b01_1_001_1_0_0_1_0000000; // bit 7-15
 
+            string.append("CONST16 a14, " + msb + "\n"); // Insert configuration msb
+            string.append("CONST16 a14, " + lsb + "\n"); // Insert configuration msb
         }
 
         string.append("MOVI a15, " + name + "_WDT_CONFIG\n"); // Load config address
         string.append("S32I a15, a14\n"); // Write configuration to register
+
+        // Set prescalar (not available for RWDT)
+        if (name != WatchdogName.RWDT && !prescalar.isBlank()) {
+            string.append("MOVI a15, " + name + "_WDT_PRESCALAR\n"); // Load prescalar address
+            string.append("MOVI a14, WDT_PRESCALAR_MAX\n"); // Set prescalar to max
+            string.append("S32I a15, a14\n"); // Write prescalar configuration to register
+        }
 
         return string.toString();
     }
