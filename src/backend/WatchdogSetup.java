@@ -3,14 +3,20 @@ package backend;
 import backend.util.WatchdogName;
 import backend.util.WatchdogState;
 import backend.util.WriteProtectionState;
+import backend.util.WatchdogRegister;
 
 public class WatchdogSetup {
-    static boolean writeGlobalLiterals = false;
-    static final String WDT_WRITE_KEY = "0x050D83AA1";
-    static final String WDT_FEED_VALUE = "0x800000000";
-    static final String WDT_PRESCALAR_MAX = "0xFFFF";
-
     private WatchdogSetup() {
+    }
+
+    public static String writeLiterals() {
+        StringBuilder string = new StringBuilder();
+
+        for (WatchdogRegister literal : WatchdogRegister.values()) {
+            string.append(".set " + literal.name() + " " + literal.value);
+        }
+
+        return string.toString();
     }
 
     /**
@@ -20,10 +26,6 @@ public class WatchdogSetup {
      * @return setup instructions
      */
     public static String writeMainWatchdogSetup() {
-        String config = "0x3FF5F048";
-        String prescalar = "0x3FF5F04C";
-        String feed = "0x3FF5F060";
-        String wProtect = "0x3FF5F064";
 
         return writeWatchdogSetup(WatchdogName.MWDT0, wProtect, config, feed, prescalar, WatchdogState.ENABLE);
     }
@@ -35,9 +37,6 @@ public class WatchdogSetup {
      * @return setup instructions
      */
     public static String writeRTCWatchdogSetup() {
-        String config = "0x3FF4808C";
-        String feed = "0x3FF480A0";
-        String wProtect = "0x3FF480A4";
 
         return writeWatchdogSetup(WatchdogName.RWDT, wProtect, config, feed, "", WatchdogState.DISABLE);
     }
@@ -53,37 +52,10 @@ public class WatchdogSetup {
      * @param state     enable or disable watchdog
      * @return setup instructions
      */
-    private static String writeWatchdogSetup(WatchdogName name, String wProtect, String config, String feed,
-            String prescalar, WatchdogState state) {
+    private static String writeWatchdogSetup(WatchdogName name) {
         StringBuilder string = new StringBuilder();
-        StringBuilder comments = new StringBuilder();
+        string.append(InstructionFormatter.getCommentCharacter() + "" + name + " watchdog setup\n");
         String nameStr = name.toString();
-
-        // Title
-        string.append("\n");
-        comments.append(name + " watchdog setup\n");
-
-        // Add literals (in memory constants)
-        if (!writeGlobalLiterals) {
-            writeGlobalLiterals = true;
-
-            string.append(".set WDT_WRITE_KEY " + WDT_WRITE_KEY + "\n"); // Write key (global)
-            comments.append("Global write key\n");
-            string.append(".set WDT_FEED_VALUE " + WDT_FEED_VALUE + "\n"); // Feed value (global)
-            comments.append("Global feed value\n");
-            string.append(".set WDT_PRESCALAR_MAX " + WDT_PRESCALAR_MAX + "\n");
-        }
-
-        // Local literals
-        comments.append("Add literals\n\n\n");
-        string.append(".set " + name + "_WDT_PROTECT " + wProtect + "\n"); // Write protection enable/disable
-        string.append(".set " + name + "_WDT_CONFIG " + config + "\n"); // Watchdog configuration
-        string.append(".set " + name + "_WDT_FEED " + feed + "\n"); // Feed/reset watchdog by write
-
-        if (!prescalar.isBlank()) {
-            string.append(".set " + name + "_WDT_PRESCALAR " + prescalar + "\n"); // Prescalar configuration
-            comments.append("\n");
-        }
 
         // Disable write protection
         comments.append("Disable write protection\n\n\n");
@@ -101,7 +73,7 @@ public class WatchdogSetup {
         comments.append("Enable write protection\n\n\n");
         string.append(changeWriteProtection(WriteProtectionState.ENABLE, nameStr, "a2"));
 
-        return InstructionFormatter.format(string.toString(), comments.toString());
+        return string.toString();
     }
 
     /**
@@ -111,7 +83,7 @@ public class WatchdogSetup {
      * @param register available register (not a15)
      * @return feed instructions
      */
-    public static String writeWatchdogFeed(String name, String register) {
+    public static String writeWatchdogFeed(WatchdogName name, String register) {
         StringBuilder string = new StringBuilder();
         StringBuilder comments = new StringBuilder();
 
@@ -144,53 +116,35 @@ public class WatchdogSetup {
      * @param register available register (not a15)
      * @return write protection change instructions
      */
-    private static String changeWriteProtection(WriteProtectionState setState, String name, String register) {
-        StringBuilder string = new StringBuilder();
-
+    private static String changeWriteProtection(WriteProtectionState setState, WatchdogName name, String register) {
         // Write key for disable and 0 for enable
-        String key = setState == WriteProtectionState.DISABLE ? "WDT_WRITE_KEY" : "0";
+        String key = setState == WriteProtectionState.DISABLE ? "WDT_WRITE_KEY_VALUE" : "0";
 
-        string.append("MOVI a15, " + name + "_WDT_CONFIG\n"); // Load protection address
-        string.append("MOVI " + register + ", " + key + "\n"); // Load key
-        string.append("S32I a15, " + register + "\n"); // Write key to register for enabling/disabling write protection
-
-        return string.toString();
+        // Write write key to protection register address
+        return """
+                MOVI a15, %s_PROTECT
+                MOVI %s, %s
+                S32I a15, %s
+                """.formatted(name, register, key, register);
     }
 
-    private static String changeWatchdogConfiguration(WatchdogName name, String prescalar,
-            WatchdogState state) {
+    private static String changeWatchdogConfiguration(WatchdogName name) {
         StringBuilder string = new StringBuilder();
 
-        // Enable or disable watchdog
-        int enableBit = state == WatchdogState.ENABLE ? 1 : 0;
-
-        // Calculate configuration and load it
-        if (name == WatchdogName.MWDT0) {
-            // Set reset system on stage 2
-            int msb = enableBit << 15; // bit 31
-            msb += 0b00_00_11_00_0_0_0001_000; // bit 16-30
-            int lsb = 0b1_1_00000000000000; // bit 15 and 14
-
-            string.append("CONST16 a14, " + msb + "\n"); // Insert configuration msb
-            string.append("CONST16 a14, " + lsb + "\n"); // Insert configuration msb
-        } else {
-            // Set default state (no action on expiration)
-            int msb = enableBit << 15; // bit 31
-            msb += 0b000_000_000_000_0_0_0; // bit 16-30
-            int lsb = 0b01_1_001_1_0_0_1_0000000; // bit 7-15
-
-            string.append("CONST16 a14, " + msb + "\n"); // Insert configuration msb
-            string.append("CONST16 a14, " + lsb + "\n"); // Insert configuration msb
-        }
-
-        string.append("MOVI a15, " + name + "_WDT_CONFIG\n"); // Load config address
-        string.append("S32I a15, a14\n"); // Write configuration to register
+        // Write configuration to register
+        string.append("""
+                MOVI a15, %s_CONFIG
+                MOVI a14, %s_CONFIG_VALUE
+                S32I a15, a14
+                """.formatted(name, name));
 
         // Set prescalar (not available for RWDT)
-        if (name != WatchdogName.RWDT && !prescalar.isBlank()) {
-            string.append("MOVI a15, " + name + "_WDT_PRESCALAR\n"); // Load prescalar address
-            string.append("MOVI a14, WDT_PRESCALAR_MAX\n"); // Set prescalar to max
-            string.append("S32I a15, a14\n"); // Write prescalar configuration to register
+        if (name != WatchdogName.RWDT) {
+            string.append("""
+                    MOVI a15, %s_PRESCALAR
+                    MOVI a14, %s_PRESCALAR_VALUE
+                    S32I a15, a14
+                    """.formatted(name, name));
         }
 
         return string.toString();

@@ -14,10 +14,15 @@ public final class InstructionFormatter {
 
     public static String format(String str, String comment) {
         String[] commentArr = comment.split("\n");
-        return format(str, commentArr);
+        return format(str, commentArr, false);
     }
 
-    public static String format(String str, String[] comments) {
+    public static String formatLong(String str, String comment) {
+        String[] commentArr = comment.split("\n");
+        return format(str, commentArr, true);
+    }
+
+    public static String format(String str, String[] comments, boolean longFormat) {
         StringBuilder result = new StringBuilder();
 
         String[] lines = str.split("\n");
@@ -26,9 +31,9 @@ public final class InstructionFormatter {
         int i = 0;
         for (; i < lines.length; i++) {
             if (comments.length > i && !comments[i].isBlank()) {
-                result.append(formatString(lines[i], comments[i]));
+                result.append(formatString(lines[i], comments[i], longFormat));
             } else {
-                result.append(formatString(lines[i], ""));
+                result.append(formatString(lines[i], "", longFormat));
             }
         }
 
@@ -41,9 +46,10 @@ public final class InstructionFormatter {
         return result.toString();
     }
 
-    private static String formatString(String line, String comment) {
+    private static String formatString(String line, String comment, boolean longFormat) {
+        int argLen = longFormat ? ARG_LEN + 10 : ARG_LEN;
         // format: ins arg, arg, arg ; com
-        String format = "%-" + INS_LEN + "s %" + ARG_LEN + "s %" + ARG_LEN + "s %" + ARG_LEN + "s %s";
+        String format = "%-" + INS_LEN + "s %" + argLen + "s %" + argLen + "s %" + argLen + "s %s";
 
         String com = "";
         StringBuilder newLine = new StringBuilder();
@@ -73,7 +79,7 @@ public final class InstructionFormatter {
         }
 
         // Remove excess whitespaces
-        int commentStartIndex = INS_LEN + ARG_LEN * 3 + 4;
+        int commentStartIndex = INS_LEN + argLen * 3 + 4;
         while (newLine.length() > commentStartIndex && newLine.charAt(commentStartIndex) == ' ') {
             newLine.deleteCharAt(commentStartIndex);
         }

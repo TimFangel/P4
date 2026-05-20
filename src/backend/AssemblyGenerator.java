@@ -44,6 +44,7 @@ public class AssemblyGenerator {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             writer.write(writeHeader());
             writer.newLine();
+            WatchdogSetup.writeLiterals();
             writer.newLine();
 
             for (BasicBlock block : cfg.getBlocks()) {
@@ -89,13 +90,13 @@ public class AssemblyGenerator {
 
     private String writeCoprocessorSetup() {
         StringBuilder string = new StringBuilder();
-        string.append("\n");
+        String title = InstructionFormatter.getCommentCharacter() + " Coprocessor setup\n";
 
         // Set up float coprocessor
         string.append("MOVI a2, 2\n"); // Select coprocessor 1 (zero indexed)
         string.append("WSR a2, CPENABLE\n"); // Enable coprocessors with a2
         string.append("RSYNC"); // Confirm change with synchronization
 
-        return InstructionFormatter.format(string.toString(), "Coprocessor setup\nEnable float coprocessor");
+        return title + InstructionFormatter.format(string.toString(), "Enable float coprocessor");
     }
 }
