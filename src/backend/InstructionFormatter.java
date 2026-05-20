@@ -25,6 +25,11 @@ public final class InstructionFormatter {
     public static String format(String str, String[] comments, boolean longFormat) {
         StringBuilder result = new StringBuilder();
 
+        // Does not format already formatted strings (starting with a comment)
+        if (str.strip().startsWith(InstructionFormatter.getCommentCharacter())) {
+            return str;
+        }
+
         String[] lines = str.split("\n");
 
         // Write each line based on arg count
@@ -39,17 +44,21 @@ public final class InstructionFormatter {
 
         // Add extra comments
         for (; i < comments.length; i++) {
-            result.deleteCharAt(result.length() - 1);
-            result.append("; ").append(comments[i].strip()).append("\n");
+            if (comments[i].isBlank()) {
+                continue;
+            }
+
+            result.deleteCharAt(result.length() - 1); // Remove new line
+            result.append("; ").append(comments[i].strip()).append("\n"); // Add comment
         }
 
         return result.toString();
     }
 
     private static String formatString(String line, String comment, boolean longFormat) {
-        int argLen = longFormat ? ARG_LEN + 10 : ARG_LEN;
+        int argLen = longFormat ? ARG_LEN + 18 : ARG_LEN;
         // format: ins arg, arg, arg ; com
-        String format = "%-" + INS_LEN + "s %" + argLen + "s %" + argLen + "s %" + argLen + "s %s";
+        String format = "%-" + INS_LEN + "s %" + ARG_LEN + "s %" + argLen + "s %" + ARG_LEN + "s %s";
 
         String com = "";
         StringBuilder newLine = new StringBuilder();
@@ -79,7 +88,7 @@ public final class InstructionFormatter {
         }
 
         // Remove excess whitespaces
-        int commentStartIndex = INS_LEN + argLen * 3 + 4;
+        int commentStartIndex = INS_LEN + ARG_LEN * 2 + argLen + 4;
         while (newLine.length() > commentStartIndex && newLine.charAt(commentStartIndex) == ' ') {
             newLine.deleteCharAt(commentStartIndex);
         }

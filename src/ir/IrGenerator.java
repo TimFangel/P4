@@ -541,6 +541,9 @@ public class IrGenerator {
         // add the temp list to code list.
         code.addAll(temp);
 
+        // Add watchdog feed
+        createIR(new IrInstruction(IrOperator.FEED_WD, null, null, newTemp(Type.INT_T)));
+
         // make last instruction of main return to start of main for infinite loop.
         createIR(new IrInstruction(IrOperator.GOTO, null, null, new IrValue(mainStart, Type.LABEL)));
     }

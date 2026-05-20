@@ -22,6 +22,9 @@ public class DirectorySetup {
     }
 
     public static void deleteDirectory(File file) {
+        if (!file.exists()) {
+            return;
+        }
 
         // Recursively delete files
         for (File subfile : file.listFiles()) {

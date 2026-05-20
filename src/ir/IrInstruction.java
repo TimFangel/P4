@@ -87,6 +87,9 @@ public final class IrInstruction implements IrInstructionInterface {
             case FUNC_INFO:
                 return "FUNC " + arg1.getName() + ":\n" + "  PARAM " + result.getName();
 
+                case FEED_WD:
+                    return "FEED_WD " + result.getName();
+
             default:
                 throw new UnrecognizedOperatorException("Unrecognized Operator (toString): " + operator.toString());
         }

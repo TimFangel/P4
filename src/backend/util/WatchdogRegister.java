@@ -4,7 +4,7 @@ public enum WatchdogRegister {
     // Global values
     WDT_WRITE_KEY_VALUE("0x050D83AA1"),
     WDT_FEED_VALUE("0x800000000"),
-    WDT_PRESCALAR_VALUE("0xFFFF"),
+    WDT_PRESCALAR_VALUE("0x00FF"),
 
     // MWDT0 register addresses/values
     MWDT0_CONFIG("0x3FF5F048"),
@@ -14,10 +14,10 @@ public enum WatchdogRegister {
     /*
      * Enable and reset system on stage 2
      * 31. for enable
-     * 25-26 for reset system on stage 2
+     * 29-30 for reset system on stage 0
      * Other values are default
      */
-    MWDT0_CONFIG_VALUE(0b1_00_00_11_00_0_0_0001_0001_1_00000000000),
+    MWDT0_CONFIG_VALUE(0b1_11_00_00_00_0_0_0001_0001_1_00000000000),
 
     // RWDT register addresses/values
     RWDT_CONFIG("0x3FF4808C"),
@@ -33,6 +33,6 @@ public enum WatchdogRegister {
     }
 
     private WatchdogRegister(int value) {
-        this.value = Integer.toHexString(value);
+        this.value = "0x%S".formatted(Integer.toHexString(value));
     }
 }

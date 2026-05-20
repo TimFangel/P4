@@ -6,19 +6,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
 
-import backend.util.WatchdogName;
-import backend.util.WatchdogState;
-import backend.util.WriteProtectionState;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
-
-// TODO:
-// TIMG0_WDT_WKEY_REG
-// ComponentProcessor
 
 public class AssemblyGenerator {
     static int nextLabelNumber = 0;
@@ -44,7 +35,7 @@ public class AssemblyGenerator {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             writer.write(writeHeader());
             writer.newLine();
-            WatchdogSetup.writeLiterals();
+            writer.write(WatchdogSetup.writeLiterals());
             writer.newLine();
 
             for (BasicBlock block : cfg.getBlocks()) {
