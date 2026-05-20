@@ -58,9 +58,11 @@ public class Main {
             cfg.printCFG();
 
             // --- Register Allocation ---
-            LivenessAnalyzer la = new LivenessAnalyzer(cfg);
+            LivenessAnalyzer la = new LivenessAnalyzer();
+            la.runAnalysis(cfg);
 
             RegisterAllocator ra = new RegisterAllocator(la.getInterference(), la.getCfg());
+            ra.runRegisterAllocator();
 
             ra.getCfg().printCFG();
 
