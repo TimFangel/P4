@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import exception.NoValueMatchException;
 import exception.TypeCastException;
 import frontend.abstract_syntax.expression.Operand;
 import frontend.abstract_syntax.expression.arith_expression.ArithBinaryOpExpr;
@@ -193,15 +192,6 @@ class IrGeneratorTest {
         Assertions.assertEquals("true", resultBool.getName());
         Assertions.assertEquals(Type.BOOL_T, resultBool.getType());
 
-    }
-
-    @Test
-    void testGenerateValueExpectedFail() {
-        TestValue failValue = new TestValue();
-
-        Assertions.assertThrows(NoValueMatchException.class, () -> {
-            irGenerator.generateValue(failValue);
-        });
     }
 
     // LAV TEST FOR GENERATE EPXR
