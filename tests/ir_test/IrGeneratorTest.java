@@ -9,6 +9,11 @@ import org.junit.jupiter.api.Test;
 
 import exception.NoValueMatchException;
 import exception.TypeCastException;
+import frontend.abstract_syntax.expression.Operand;
+import frontend.abstract_syntax.expression.arith_expression.ArithBinaryOpExpr;
+import frontend.abstract_syntax.expression.arith_expression.ArithUnaryOpExpr;
+import frontend.abstract_syntax.expression.enums.ArithBinaryOp;
+import frontend.abstract_syntax.expression.enums.ArithUnaryOp;
 import frontend.abstract_syntax.type.Type;
 import frontend.abstract_syntax.value.Bool;
 import frontend.abstract_syntax.value.FloatNum;
@@ -191,10 +196,8 @@ class IrGeneratorTest {
 
     }
 
-    // LAV TEST FOR NÅR DET ER FORKERT VÆRDI
-
     @Test
-    void testGenerateValueExpectedFail() throws Exception {
+    void testGenerateValueExpectedFail() {
         TestValue failValue = new TestValue();
 
         Assertions.assertThrows(NoValueMatchException.class, () -> {
@@ -204,7 +207,37 @@ class IrGeneratorTest {
 
     // LAV TEST FOR GENERATE EPXR
     @Test
-    void testGenerateExpr() throws Exception {
+    void testGenerateExprArithBinaryOpExp() throws Exception {
+
+        IntNum leftIntNum = new IntNum(10);
+        Operand leftOperand = new Operand(0, leftIntNum);
+
+        IntNum righIntNum = new IntNum(20);
+        Operand rightOperand = new Operand(0, righIntNum);
+
+        ArithBinaryOpExpr arithBinaryOpExpr = new ArithBinaryOpExpr(0, ArithBinaryOp.ADD, leftOperand, rightOperand);
+
+        IrValue addOpIrValue = irGenerator.generateExpr(arithBinaryOpExpr);
+
+        Assertions.assertEquals("t0", addOpIrValue.getName()); // t0 = 10 + 20
+        Assertions.assertEquals(Type.INT_T, addOpIrValue.getType());
+
+    }
+
+    @Test
+    void testGenerateExprArithUnaryOpExp() throws Exception {
+
+        IntNum leftIntNum = new IntNum(10);
+        Operand leftOperand = new Operand(0, leftIntNum);
+
+        IntNum righIntNum = new IntNum(20);
+        Operand rightOperand = new Operand(0, righIntNum);
+
+        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, leftOperand);
+
+        IrValue negLeftOperand = irGenerator.generateExpr(arithUnaryOpExpr);
+
+        Assertions.assertEquals("10", negLeftOperand.getName());
 
     }
 
