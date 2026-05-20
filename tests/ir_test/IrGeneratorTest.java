@@ -13,7 +13,6 @@ import frontend.abstract_syntax.type.Type;
 import frontend.abstract_syntax.value.Bool;
 import frontend.abstract_syntax.value.FloatNum;
 import frontend.abstract_syntax.value.IntNum;
-import frontend.abstract_syntax.value.TestValue;
 import frontend.symbol_table.VariableSymbol;
 import ir.IrFunction;
 import ir.IrGenerator;
