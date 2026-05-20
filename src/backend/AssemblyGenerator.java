@@ -9,6 +9,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+import backend.util.WatchdogName;
+import backend.util.WatchdogState;
+import backend.util.WriteProtectionState;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
@@ -19,8 +22,6 @@ import ir.cfg.ControlFlowGraph;
 
 public class AssemblyGenerator {
     static int nextLabelNumber = 0;
-    static boolean writeKeyWritten = false;
-    static final String WRITE_KEY = "0x050D83AA1";
 
     /**
      * Converts each ir instruction to assembly and writes it to a file
@@ -28,8 +29,8 @@ public class AssemblyGenerator {
      * 
      * @param cfg
      * @param outputFolder root folder for output
-     * @param mainFolder folder for program
-     * @param filename name of output file
+     * @param mainFolder   folder for program
+     * @param filename     name of output file
      * @throws IOException
      */
     public void run(ControlFlowGraph cfg, String outputFolder, String mainFolder, String filename) throws IOException {
@@ -51,9 +52,9 @@ public class AssemblyGenerator {
                     writer.write("app_main:");
                     writer.newLine();
 
-                    writer.write(writeMainWatchdogSetup());
+                    writer.write(WatchdogSetup.writeMainWatchdogSetup());
                     writer.newLine();
-                    writer.write(writeRTCWatchdogSetup());
+                    writer.write(WatchdogSetup.writeRTCWatchdogSetup());
                     writer.newLine();
 
                     writer.write(writeCoprocessorSetup());
@@ -96,51 +97,5 @@ public class AssemblyGenerator {
         string.append("RSYNC"); // Confirm change with synchronization
 
         return InstructionFormatter.format(string.toString(), "Coprocessor setup\nEnable float coprocessor");
-    }
-
-    private String writeMainWatchdogSetup() {
-        String config = "0x3FF5F048";
-        String prescalar = "0x3FF5F04C";
-        String feed = "0x3FF5F060";
-        String wProtect = "0x3FF5F064";
-
-        return writeWatchdogSetup("MWDT0", wProtect, config, feed);
-    }
-
-    private String writeRTCWatchdogSetup() {
-        String config = "0x3FF4808C";
-        String feed = "0x3FF480A0";
-        String wProtect = "0x3FF480A4";
-
-        return writeWatchdogSetup("RWDT", wProtect, config, feed);
-    }
-
-    private static String writeWatchdogSetup(String name, String wProtect, String config, String feed) {
-        StringBuilder string = new StringBuilder();
-        StringBuilder comments = new StringBuilder();
-
-        // Title
-        string.append("\n");
-        comments.append(name + " watchdog setup\n");
-
-        // Add literals (in memory constants)
-        comments.append("Add literals\n\n\n");
-        string.append(".set " + name + "_PROTECT " + wProtect + "\n"); // Set write key to enable write
-        string.append(".set " + name + "_CONFIG " + config + "\n"); // Set watchdog configuration
-        string.append(".set " + name + "_FEED " + feed + "\n"); // Feed/reset watchdog
-        
-        if (!writeKeyWritten) {
-            writeKeyWritten = true;
-            string.append(".set " + name + "_WRITE_KEY " + WRITE_KEY + "\n"); // Write key (global)
-            comments.append("Write key\n");
-        }
-
-        // Disable write protection
-
-        return InstructionFormatter.format(string.toString(), comments.toString());
-    }
-
-    private static String writeWatchdogFeed() {
-
     }
 }
