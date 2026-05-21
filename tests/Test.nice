@@ -1,12 +1,15 @@
 functions {
-    int func x(int n) {
-        int g = 20;
-        return g;
-    }
 }
 
 setup {
-    
+    component c {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: input;
+
+        int a = 67;
+    }
 }
 
 main {
