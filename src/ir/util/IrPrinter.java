@@ -33,13 +33,13 @@ public class IrPrinter {
      */
     public void printIR(String outputFolder, String mainFolder, String filename) throws IOException {
         // Create path for file
-        Path path = Paths.get(outputFolder, mainFolder, filename + ".NICEIR");
+        Path path = Paths.get(outputFolder, mainFolder, filename + ".niceir");
 
         if (path.getParent() != null) {
             Files.createDirectories(path.getParent());
         }
 
-        // create the BufferedWriter, which writes to filename.NICEIR.
+        // create the BufferedWriter, which writes to filename.niceir.
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             List<IrInstructionInterface> code = ir.getCode();
             int i = 0;
