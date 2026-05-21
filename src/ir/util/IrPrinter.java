@@ -68,13 +68,11 @@ public class IrPrinter {
                         writer.newLine();
                     }
                     writer.newLine(); // space between functions
-                    writer.newLine();
                 }
 
                 i++;
             }
 
-            writer.newLine();
             writer.write("--- SETUP ---");
             writer.newLine();
 
