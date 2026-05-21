@@ -20,7 +20,7 @@ public class AssemblyGenerator {
      * 
      * For instructions refer to
      * https://www.cadence.com/content/dam/cadence-www/global/en_US/documents/tools/silicon-solutions/compute-ip/isa-summary.pdf
-     * And for setup (watchdog, pins) refer to
+     * And for setup (watchdog, ports) refer to
      * https://documentation.espressif.com/esp32_datasheet_en.pdf
      * 
      * @param cfg          Control Flow Graph

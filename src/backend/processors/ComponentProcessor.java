@@ -3,8 +3,16 @@ package backend.processors;
 import frontend.abstract_syntax.component.constants.component_types.DirectionType;
 import ir.IrValue;
 import ir.util.IrOperator;
+import java.util.HashMap;
+
+import backend.InstructionFormatter;
+import backend.util.GPIORegister;
+import backend.util.WatchdogRegister;
+import exception.ConfigurationException;
 
 public class ComponentProcessor {
+    private static final HashMap<Integer, DirectionType> PORT_DIRECTIONS = new HashMap<>();
+    private static final HashMap<String, String> LITERALS = new HashMap<>();
     private IrValue result;
     private IrValue arg1;
     private IrValue arg2;
@@ -17,7 +25,78 @@ public class ComponentProcessor {
         this.operator = operator;
     }
 
+    /**
+     * Creates all literals for GPIO_ENABLE_REG registers (output drivers) and
+     * return its setup instructions
+     * 
+     * @return setup instructions
+     */
+    public static String handleFinalPortSetup() {
+        addLiteral("GPIO_ENABLE_REG", "0x3FF44020");
+        addLiteral("GPIO_ENABLE1_REG", "0x3FF4402C");
+
+        int gpioEnableReg = 0; // GPIO 0-31
+        int gpioEnable1Reg = 0; // GPIO 32-39
+
+        // Calculate register value
+        for (int i = 0; i <= 39; i++) {
+            if (!PORT_DIRECTIONS.containsKey(i)) {
+                continue;
+            }
+
+            int bitValue = PORT_DIRECTIONS.get(i) == DirectionType.OUTPUT ? 1 : 0;
+
+            if (i < 32) {
+                gpioEnableReg |= bitValue << i;
+            } else {
+                gpioEnable1Reg |= bitValue << i - 32;
+            }
+        }
+
+        addLiteral("GPIO_ENABLE_VALUE", gpioEnableReg);
+        addLiteral("GPIO_ENABLE1_VALUE", gpioEnable1Reg);
+
+        // Register value store instructions
+        return InstructionFormatter.formatLong("""
+                        MOVI a15 GPIO_ENABLE_REG
+                        MOVI a14 GPIO_ENABLE_VALUE
+                        S32I a15 a14
+                        MOVI a15 GPIO_ENABLE1_REG
+                        MOVI a14 GPIO_ENABLE1_VALUE
+                        S32I a15 a14
+                """, "Enable/disable outputs");
+    }
+
     public String handlePortSetup() {
+        int ioMuxXRegValue;
+        int gpioFuncXOutSelCfg;
+
+        switch (DirectionType.valueOf(arg2.getName())) {
+            case INPUT:
+                ioMuxXRegValue = ioMuxXRegValueCalculator(DirectionType.INPUT);
+                gpioFuncXOutSelCfg = 0;
+                break;
+
+            case OUTPUT:
+                ioMuxXRegValue = ioMuxXRegValueCalculator(DirectionType.OUTPUT);
+                gpioFuncXOutSelCfg = 0x100; // GPIO_OUT_DATA bit x
+                break;
+
+            default:
+                throw new ConfigurationException("Could not find port direction for port " + result.getName());
+        }
+
+        // IO_MUX_GPIOx_REG literals (IO MUX)
+        addLiteral("IO_MUX_GPIO%d_REG".formatted(result.getName()));
+        addLiteral("IO_MUX_GPIO%d_VALUE".formatted(result.getName()), ioMuxXRegValue);
+
+        // GPIO_FUNCx_OUT_SEL literals (GPIO matrix)
+        if (gpioFuncXOutSelCfg != 0) {
+            addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_REG".formatted(result.getName()));
+            addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
+        }
+
+        // TODO: lookup GPIO_PINx_PAD_DRIVER
 
         // TODO: # PORT_SETUP DIGITAL INPUT 2
         return "PORT_SETUP " + arg1.getName() + " " + arg2.getName() + " " + result.getName();
@@ -28,14 +107,86 @@ public class ComponentProcessor {
         return "COMPR/W " + result.getName() + " " + arg1.getName() + " " + arg2.getName();
     }
 
-    private int ioMuxValue(DirectionType direction) {
-        final int MCU_SEL = 2 << 15; // Route to GPIO
-
+    /**
+     * Calculates IO_MUX_x_REG value dependent on direction
+     * 
+     * @param direction of port
+     * @return IO_MUX_x_REG value
+     */
+    private int ioMuxXRegValueCalculator(DirectionType direction) {
         int directionInt = direction == DirectionType.INPUT ? 1 : 0;
+
+        // Register parts values
+        final int MCU_SEL = 2 << 12; // Route to GPIO
+        final int FUN_DRV = funDrvDefaultValue() << 10; // Default drive strength
         final int FUN_IE = directionInt << 9; // Set as input if 1 otherwise output
+
+        return MCU_SEL | FUN_DRV | FUN_IE;
     }
 
-    // TODO:
-    // input: clear GPIO_ENABLE_REG
-    // output: set GPIO_ENABLE_REG
+    /**
+     * Returns default value of FUN_DRV register part
+     * 
+     * @return default value
+     */
+    private int funDrvDefaultValue() {
+        if (Integer.parseInt(result.getName()) > 33) {
+            return 0;
+        }
+
+        return 2;
+    }
+
+    /**
+     * Generates list of port related literals
+     * 
+     * @return list of port literals
+     */
+    public static String writeLiterals() {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append(InstructionFormatter.getCommentCharacter() + "GPIO literals\n");
+
+        LITERALS.forEach((name, value) -> {
+            instructions.append(".set " + name + " " + value + "\n");
+        });
+
+        return instructions.toString();
+    }
+
+    /**
+     * Adds literal to list from GPIORegister
+     * 
+     * @param name GPIORegister key
+     */
+    private static void addLiteral(String name) {
+        try {
+            addLiteral(name, GPIORegister.valueOf(name).value);
+        } catch (IllegalArgumentException e) {
+            throw new ConfigurationException("Cannot find literal value from name: " + name);
+        }
+    }
+
+    /**
+     * Adds literal to list
+     * 
+     * @param name string
+     * @param num  number for its value
+     */
+    private static void addLiteral(String name, int num) {
+        addLiteral(name, "0x%S".formatted(Integer.toHexString(num)));
+    }
+
+    /**
+     * Adds literal to list
+     * 
+     * @param name string
+     * @param hex  hexadecimal as string for its value
+     */
+    private static void addLiteral(String name, String hex) {
+        if (LITERALS.containsKey(name)) {
+            throw new ConfigurationException("Multiple definition of literal: " + name);
+        }
+
+        LITERALS.put(name, hex);
+    }
 }
