@@ -2,22 +2,18 @@ functions {
 }
 
 setup {
-    component c {
-        port: 2;
-        protocol: digital;
-        interval: 1000;
-        direction: input;
-
-        int a = 67;
-    }
 }
 
 main {
-    bool p = true;
-    if (p) {
-        p = false;
+    int a = 2;
+    int b = 3;
+    int c = 4;
+    int d = 5;
+    int e = a + b + c + d;
+
+    if(e > 2) {
+        int q = 2;
     }
 
-    float fih = 2.2;
-    float guh = -200.0;
+    
 }
