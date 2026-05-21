@@ -22,7 +22,10 @@ import frontend.abstract_syntax.expression.enums.ArithBinaryOp;
 import frontend.abstract_syntax.expression.enums.ArithUnaryOp;
 import frontend.abstract_syntax.expression.enums.BoolBinaryOp;
 import frontend.abstract_syntax.expression.enums.BoolUnaryOp;
+import frontend.abstract_syntax.statement.BlockStmt;
 import frontend.abstract_syntax.statement.Decl;
+import frontend.abstract_syntax.statement.main_statement.AssStmt;
+import frontend.abstract_syntax.statement.main_statement.ReturnStmt;
 import frontend.abstract_syntax.type.Type;
 import frontend.abstract_syntax.value.Bool;
 import frontend.abstract_syntax.value.FloatNum;
@@ -118,18 +121,18 @@ class IrGeneratorTest {
         newTempSymbolMethod.setAccessible(true);
 
         // Invoke the private method
-        IrValue temp0 = (IrValue) newTempSymbolMethod.invoke(irGenerator, testVariableSymbol);
+        IrValue result = (IrValue) newTempSymbolMethod.invoke(irGenerator, testVariableSymbol);
 
         // Check that the name and type is correct
-        Assertions.assertEquals("t0", temp0.getName());
-        Assertions.assertEquals(Type.INT_T, temp0.getType());
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
 
     }
 
     // Declare function first, then find scope
     // Method uses a private field so it needs reflection
     @Test
-    void testCreateIr() throws Exception {
+    void testCreateIR() throws Exception {
 
         IrValue paramIrValue = new IrValue("x", Type.INT_T);
 
@@ -143,19 +146,20 @@ class IrGeneratorTest {
         // Make private field accessible
         currentFunctionField.setAccessible(true);
 
-        // Sets the newFunction to currentFunctionField
+        // Sets the newFunction to currentFunctionField in irGenerator
         currentFunctionField.set(irGenerator, newFunction);
 
         IrInstruction irInstruction = new IrInstruction(null, paramIrValue, paramIrValue, paramIrValue);
 
         // Creates access to private method CreateIr
-        Method createIrMethod = IrGenerator.class.getDeclaredMethod("createIr", IrInstructionInterface.class);
+        Method createIrMethod = IrGenerator.class.getDeclaredMethod("createIR", IrInstructionInterface.class);
 
         createIrMethod.setAccessible(true);
 
         createIrMethod.invoke(irGenerator, irInstruction);
 
         Assertions.assertTrue(newFunction.getFuncBody().contains(irInstruction));
+
     }
 
     // Public method, does not need reflection
@@ -217,18 +221,18 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateExprArithUnaryOpExp() throws Exception {
-        int expectedIrSize = 0;
+        int expectedIrSize = 1;
 
-        IntNum intNum = new IntNum(10);
+        IntNum intNum = new IntNum(-10);
         Operand operand = new Operand(0, intNum);
         ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, operand);
 
         IrValue result = irGenerator.generateExpr(arithUnaryOpExpr);
 
-        Assertions.assertEquals("10", result.getName());
+        Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.INT_T, result.getType());
 
-        // Verify that the code contains 0 ir
+        // Verify that the code contains 1 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -257,7 +261,7 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateBoolUnaryOpExpr() throws Exception {
-        int expectedIrSize = 0;
+        int expectedIrSize = 1;
         Bool bool = new Bool(true);
         Operand operand = new Operand(0, bool);
 
@@ -268,7 +272,7 @@ class IrGeneratorTest {
         Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
-        // Verify that function body contains 0 ir
+        // Verify that function body contains 1 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -370,6 +374,7 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(operandExpr);
 
+        // Verify that the code contains 1 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -394,10 +399,91 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(arithExpr);
 
+        // Verify that the code contains 2 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
+    @Test
+    void testGenerateStmtAssStm() throws Exception {
+
+        int expectedIrSize = 1;
+
+        VariableSymbol variableSymbol = new VariableSymbol("epxr", Type.INT_T);
+
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        AssStmt assStmt = new AssStmt(0, "assStmt", operand);
+        assStmt.setSymbolRef(variableSymbol);
+
+        irGenerator.generateStmt(assStmt);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+    }
+
+    // WHILE
+    @Test
+    void testGenerateStmtIfStm() throws Exception {
+
+    }
+
+    // IF
+
+    @Test
+    void testGenerateStmtBlockStm() throws Exception {
+        int expectedIrSize = 1;
+
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        Decl decl = new Decl(0, Type.INT_T, "decl", operand);
+
+        BlockStmt blockStmt = new BlockStmt(0, decl);
+
+        irGenerator.generateStmt(decl);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+
+    }
+
+    // Return stm for a func stmt
+    @Test
+    void testGenerateStmtReturnStm() throws Exception {
+        int expectedIrSize = 1;
+
+        // Create a function for the func stmt
+        IrValue paramIrValue = new IrValue("x", Type.INT_T);
+
+        IrFunction newFunction = new IrFunction("funcTest", paramIrValue,
+                Type.INT_T);
+
+        // Create field called currentFunctionField with the getDeclaredField method
+        // getDeclaredField method makes access to currentFunction private field
+        Field currentFunctionField = IrGenerator.class.getDeclaredField("currentFunction");
+
+        // Make private field accessible
+        currentFunctionField.setAccessible(true);
+
+        // Sets the newFunction to currentFunctionField in irGenerator
+        currentFunctionField.set(irGenerator, newFunction);
+
+        // Expr for return stmt
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        // The return stmt
+        ReturnStmt returnStmt = new ReturnStmt(0, operand);
+
+        FunctionSymbol functionSymbol = new FunctionSymbol("x", Type.INT_T);
+
+        returnStmt.setSymbolRef(functionSymbol);
+
+        irGenerator.generateStmt(returnStmt);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+
+    }
     // LAV TEST FOR GENERATE PROGRAM
 
     // Public method so it does not need reflection
@@ -408,6 +494,7 @@ class IrGeneratorTest {
         IrValue result = irGenerator.typeCast(intValue, Type.INT_T);
 
         Assertions.assertEquals(Type.INT_T, result.getType());
+
     }
 
     @Test
