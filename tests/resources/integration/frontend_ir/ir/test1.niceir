@@ -1,0 +1,16 @@
+--- FUNCTIONS ---
+
+--- SETUP ---
+
+--- MAIN ---
+Lloop:
+t0 := 2
+t1 := 3
+t2 := 4
+t3 := 5
+t5 := t0 + t1
+t6 := t5 + t2
+t7 := t6 + t3
+t4 := t7
+FEED_WD t8
+GOTO Lloop

@@ -10,7 +10,7 @@ public class FunctionProcessor {
 
     // Helper class
     AssignmentProcessor assignmentProcessor;
-    
+
     public FunctionProcessor(String arithScratchReg, IrValue result, IrValue arg1, IrValue arg2) {
         this.arg1 = arg1;
         this.arg2 = arg2;
@@ -24,7 +24,7 @@ public class FunctionProcessor {
             throw new RegisterException("Expected a function but got: " + arg2.getName());
         }
 
-        return "CALL0 .L" + arg2.getName() + "\n" + assignmentProcessor.handleAssignment();
+        return "CALL0 ." + arg2.getName() + "\n" + assignmentProcessor.handleAssignment();
     }
 
     public String handleDefinition() {
@@ -32,6 +32,6 @@ public class FunctionProcessor {
             throw new RegisterException("Expected a function but got: " + arg1.getName());
         }
 
-        return ".L" + arg1.getName() + ":";
+        return "." + arg1.getName() + ":";
     }
 }
