@@ -52,6 +52,10 @@ public class IrPrinter {
                 IrInstructionInterface current = code.get(i);
                 // stop once SEPARATOR between functions and setup is met.
                 if (current instanceof IrInstruction instr && instr.getOperator() == IrOperator.SEPARATOR) {
+                    // make newline between functions and setup if no functions.
+                    if (i == 0) {
+                        writer.newLine();
+                    }
                     i++;
                     break;
                 }

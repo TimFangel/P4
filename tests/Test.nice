@@ -1,10 +1,4 @@
 functions {
-    int func bruh(int knsdkjl) {
-        return 2 +2;
-    }
-    int func bruh2(int dsd) {
-        return 4 +4;
-    }
 }
 
 setup {
