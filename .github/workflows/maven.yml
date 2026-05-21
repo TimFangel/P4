@@ -112,7 +112,7 @@ jobs:
 
             - name: Run Unit Tests
               # Runs standard tests
-              run: mvn test -Dtest.seed=${{ needs.generate.outputs.test_seed }} -Dmaven.test.failure.ignore=true
+              run: mvn verify -Dtest.seed=${{ needs.generate.outputs.test_seed }}
 
             - name: Add Coverage PR Comment
               uses: madrapps/jacoco-report@v1.6.1
