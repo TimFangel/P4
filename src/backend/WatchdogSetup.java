@@ -68,7 +68,7 @@ public class WatchdogSetup {
 
         // Setup instruction sequence
         instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT0, "a14"));
-        instructions.append(writeWatchdogFeed(WatchdogName.RWDT, register));
+        instructions.append(writeWatchdogFeed(WatchdogName.MWDT0, register));
         instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT0, "a14"));
 
         return instructions.toString() + "\n";
