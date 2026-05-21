@@ -2,18 +2,17 @@ functions {
 }
 
 setup {
-    //component x {
-    //    port: 2;
-    //    protocol: digital;
-    //    interval: 1000;
-    //    direction: output;
-    //
-    //    bool x = false;
-    //}    
+    component c {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: input;
+
+        int a = 67;
+    }
 }
 
 main {
-    //bool a = x.x;
-    int a = 0;
-    a = a + 1;
+    int b = c.a;
+    c.a = 200;
 }
