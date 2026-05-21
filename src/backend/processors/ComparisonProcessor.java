@@ -119,7 +119,7 @@ public class ComparisonProcessor {
         final String clearBit = "XORB " + result.getName() + ", " + result.getName() + ", " + result.getName();
 
         // Generate if else branch which sets (if true) or clears bit (if false)
-        str.append(arg1.getName() + "," + arg2.getName() + "," + trueLabel + "\n");
+        str.append(arg1.getName() + ", " + arg2.getName() + ", " + trueLabel + "\n");
         str.append(clearBit + "\n");
         str.append("J " + falseLabel + "\n");
         str.append(trueLabel + ":\n");
