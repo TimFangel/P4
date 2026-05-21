@@ -9,7 +9,6 @@ import java.io.FileNotFoundException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DynamicTest;
@@ -58,7 +57,7 @@ class FrontendIrTest {
         String outputName = Paths.get(codeFile)
                 .getFileName()
                 .toString()
-                .replace(CODE_FILE_EXTENSION, "");
+                .replace(CODE_FILE_EXTENSION, ""); // remove file extension
 
         // print IR with output name
         IrPrinter printer = new IrPrinter(ir);
@@ -133,7 +132,7 @@ class FrontendIrTest {
     }
 
     static String codeToIrWithTest(String codeFile, List<String> irFiles) {
-        // find ir file to compare with
+        // create expected path for the relevant ir file.
         String irFile = codeFile.replace(
                 basePath.resolve(CODE_PATH).toString(),
                 basePath.resolve(EXPECTED_PATH).toString())
