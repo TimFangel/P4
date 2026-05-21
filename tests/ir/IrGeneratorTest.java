@@ -88,8 +88,6 @@ class IrGeneratorTest {
         Assertions.assertEquals("L1", label1);
         Assertions.assertNotEquals("Label0:" + label0, "Label1:" + label1);
 
-        System.out.println(label0 + label1);
-
     }
 
     // Connects type to t0, t1.. etc
@@ -390,7 +388,7 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(operandExpr);
 
-        // Verify that the code contains 1 ir
+        // Verify that the code contains 1 ir instruction
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -415,7 +413,7 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(arithExpr);
 
-        // Verify that the code contains 2 ir
+        // Verify that the code contains 2 ir instruction
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -436,10 +434,10 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(assStmt);
 
+        // Verify that the code contains 1 ir instruction
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
-    // NOT DONE
     @Test
     void testGenerateIfStm() {
 
@@ -463,6 +461,7 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(ifStmt);
 
+        // Verify that 4 ir instruction was created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
@@ -484,6 +483,7 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(whileStmt);
 
+        // Verify that 4 ir instruction was created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
@@ -503,6 +503,7 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(blockStmt);
 
+        // Verify that 1 ir instruction was created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -543,7 +544,10 @@ class IrGeneratorTest {
 
         List<IrInstructionInterface> a = irGenerator.getCode();
 
+        // Verify that 1 ir instruction was created
         Assertions.assertEquals(expectedIrSize, newFunction.getFuncBody().size());
+
+        // Reset the scope
         currentFunctionField.set(irGenerator, null);
     }
 
@@ -552,6 +556,7 @@ class IrGeneratorTest {
         int expectedIrSize = 1;
 
         // Declaration for statement that will be used in blockStmt
+        // Function declaration requires a blockstmt
         IntNum intNum = new IntNum(10);
         Operand operand = new Operand(0, intNum);
         Decl decl = new Decl(0, Type.INT_T, "decl", operand);
@@ -569,6 +574,7 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(funcDecl);
 
+        // Verify that 1 ir instruction was generated
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
@@ -578,6 +584,7 @@ class IrGeneratorTest {
 
         int expectedIrSize = 1;
 
+        // Component constant variable declaration
         String componentName = "x";
         IntNum porIntNum = new IntNum(2);
         Operand port = new Operand(0, porIntNum);
@@ -586,6 +593,7 @@ class IrGeneratorTest {
         Operand interval = new Operand(0, intervalIntNum);
         DirectionComp direction = new DirectionComp(0, DirectionType.INPUT);
 
+        // Component variable declaration
         IntNum intNum = new IntNum(1);
         Operand expr = new Operand(0, intNum);
         Decl decl = new Decl(0, Type.INT_T, "expr", expr);
@@ -593,6 +601,7 @@ class IrGeneratorTest {
         VariableSymbol variableSymbol = new VariableSymbol("variableSymbol", Type.INT_T);
         decl.setSymbolRef(variableSymbol);
 
+        // List of declared variables in component
         List<Decl> variables = new ArrayList<>();
 
         Component component = new Component(0, componentName, port, protocol, interval, direction, variables);
@@ -602,28 +611,38 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(component);
 
+        // Verify that one ir instruction was generated when one component is created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     /*--------------------------TEST FOR GENERATE PROGRAM----------------------------------- */
 
-    // LAV TEST FOR GENERATE PROGRAM
-
     @Test
     void testGenerateProgram() {
 
+        int expectedIrSize = 7;
+
+        // FUNCTION BLOCK
+
+        // Declare function for the function block
         IntNum funcIntNum = new IntNum(10);
         Operand funcOperand = new Operand(0, funcIntNum);
+
         Decl funcVarDecl = new Decl(0, Type.INT_T, "decl", funcOperand);
+
         VariableSymbol funcVariableSymbol = new VariableSymbol("expr", Type.INT_T);
         funcVarDecl.setSymbolRef(funcVariableSymbol);
 
         // Make a statement for funcDecl
-        BlockStmt function = new BlockStmt(0, funcVarDecl);
+        BlockStmt functionBlock = new BlockStmt(0, funcVarDecl);
 
-        FuncDecl funcDecl = new FuncDecl(0, Type.INT_T, "x", Type.INT_T, "param", function);
+        FuncDecl funcDecl = new FuncDecl(0, Type.INT_T, "x", Type.INT_T, "param", functionBlock);
 
+        // SETUP BLOCK WITH COMPONENT
+        // Component block declared first
+
+        // Component constant variable declaration
         String componentName = "x";
         IntNum porIntNum = new IntNum(2);
         Operand port = new Operand(0, porIntNum);
@@ -632,23 +651,37 @@ class IrGeneratorTest {
         Operand interval = new Operand(0, intervalIntNum);
         DirectionComp direction = new DirectionComp(0, DirectionType.INPUT);
 
+        // Component variable declaration
         IntNum intNum = new IntNum(1);
         Operand expr = new Operand(0, intNum);
+
         Decl decl = new Decl(0, Type.INT_T, "expr", expr);
 
         VariableSymbol variableSymbol = new VariableSymbol("variableSymbol", Type.INT_T);
         decl.setSymbolRef(variableSymbol);
 
+        // List of declared variables in component
         List<Decl> variables = new ArrayList<>();
 
         Component component = new Component(0, componentName, port, protocol, interval, direction, variables);
 
-        BlockStmt setup = new BlockStmt(0, component);
+        BlockStmt setupBlock = new BlockStmt(0, component);
 
-        BlockStmt main = new BlockStmt(0, setup);
+        // Main block
+        IntNum mainIntNum = new IntNum(10);
+        Operand mainOperand = new Operand(0, mainIntNum);
 
-        Program program = new Program(0, setup, function, main);
+        Decl mainDecl = new Decl(0, Type.INT_T, "x", mainOperand);
 
+        BlockStmt main = new BlockStmt(0, mainDecl);
+
+        // Program setup
+        Program program = new Program(0, setupBlock, functionBlock, main);
+
+        irGenerator.generateProgram(program);
+
+        // Verify that 7 ir instruction was created
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
     /*--------------------------TEST FOR TYPE CASTING----------------------------------- */
