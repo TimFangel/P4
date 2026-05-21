@@ -1,4 +1,4 @@
-package ir_test;
+package ir;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -7,8 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import frontend.abstract_syntax.type.Type;
-import ir.IrInstruction;
-import ir.IrValue;
 import ir.util.IrOperator;
 
 class IrInstructionTest {

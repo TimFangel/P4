@@ -1,4 +1,4 @@
-package ir_test;
+package ir;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import exception.TypeCastException;
 import frontend.abstract_syntax.expression.Cast;
+import frontend.abstract_syntax.expression.Expr;
 import frontend.abstract_syntax.expression.FuncCall;
 import frontend.abstract_syntax.expression.MemberAccess;
 import frontend.abstract_syntax.expression.Operand;
@@ -28,11 +29,6 @@ import frontend.abstract_syntax.value.FloatNum;
 import frontend.abstract_syntax.value.IntNum;
 import frontend.symbol_table.FunctionSymbol;
 import frontend.symbol_table.VariableSymbol;
-import ir.IrFunction;
-import ir.IrGenerator;
-import ir.IrInstruction;
-import ir.IrInstructionInterface;
-import ir.IrValue;
 
 class IrGeneratorTest {
     private IrGenerator irGenerator;
@@ -41,6 +37,7 @@ class IrGeneratorTest {
     @BeforeEach
     void setup() {
         irGenerator = new IrGenerator();
+
     }
 
     // Test counters start at 0
@@ -198,11 +195,13 @@ class IrGeneratorTest {
     @Test
     void testGenerateExprArithBinaryOpExp() throws Exception {
 
+        int expectedIrSize = 1;
+
         IntNum leftIntNum = new IntNum(10);
         Operand leftOperand = new Operand(0, leftIntNum);
 
-        IntNum righIntNum = new IntNum(20);
-        Operand rightOperand = new Operand(0, righIntNum);
+        IntNum rightIntNum = new IntNum(20);
+        Operand rightOperand = new Operand(0, rightIntNum);
 
         ArithBinaryOpExpr arithBinaryOpExpr = new ArithBinaryOpExpr(0, ArithBinaryOp.ADD, leftOperand, rightOperand);
 
@@ -212,14 +211,13 @@ class IrGeneratorTest {
         Assertions.assertEquals("t0", result.getName()); // t0 = 10 + 20
         Assertions.assertEquals(Type.INT_T, result.getType());
 
-        // Verify that only ONE Ir Instruction was added to the scope
-        // Only used when there is a function body
-        // Extended from createIr
-        Assertions.assertEquals(1, irGenerator.getCurrentFunction().getFuncBody().size());
+        // Verify that only ONE Ir was added to the code
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
     @Test
     void testGenerateExprArithUnaryOpExp() throws Exception {
+        int expectedIrSize = 0;
 
         IntNum intNum = new IntNum(10);
         Operand operand = new Operand(0, intNum);
@@ -230,13 +228,15 @@ class IrGeneratorTest {
         Assertions.assertEquals("10", result.getName());
         Assertions.assertEquals(Type.INT_T, result.getType());
 
-        // Verify that NO Ir instruction was created
-        Assertions.assertEquals(1, irGenerator.getCurrentFunction().getFuncBody().size());
+        // Verify that the code contains 0 ir
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     @Test
     void testGenerateExprBoolBinaryOpExpr() throws Exception {
+        int expectedIrSize = 1;
+
         Bool leftBool = new Bool(true);
         Operand leftOperand = new Operand(0, leftBool);
 
@@ -249,14 +249,17 @@ class IrGeneratorTest {
 
         Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
-        Assertions.assertEquals(1, irGenerator.getCurrentFunction().getFuncBody().size());
+
+        // Verify that the code contains 1 ir
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     @Test
     void testGenerateBoolUnaryOpExpr() throws Exception {
-        Bool Bool = new Bool(true);
-        Operand operand = new Operand(0, Bool);
+        int expectedIrSize = 0;
+        Bool bool = new Bool(true);
+        Operand operand = new Operand(0, bool);
 
         BoolUnaryOpExpr boolUnaryOpExpr = new BoolUnaryOpExpr(0, BoolUnaryOp.NOT, operand);
 
@@ -264,7 +267,9 @@ class IrGeneratorTest {
 
         Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
-        Assertions.assertEquals(0, irGenerator.getCurrentFunction().getFuncBody().size());
+
+        // Verify that function body contains 0 ir
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
@@ -350,16 +355,47 @@ class IrGeneratorTest {
     // LAV TEST FOR GENERATE STM
 
     @Test
-    void testGenerateStmtDecl() throws Exception {
-        VariableSymbol variableSymbol = new VariableSymbol("x", Type.INT_T);
+    void testGenerateStmtDeclOperandExpr() throws Exception {
+        int expectedIrSize = 1;
+
+        VariableSymbol variableSymbol = new VariableSymbol("operandExpr", Type.INT_T);
 
         IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
 
-        Decl decl = new Decl(0, Type.INT_T, "x", intNum);
+        Decl operandExpr = new Decl(0, Type.INT_T, "operandExpr", operand);
 
-        decl.setSymbolRef(variableSymbol);
+        operandExpr.setSymbolRef(variableSymbol);
 
-        IrValue result = irGenerator.generateStmt(decl);
+        // Method is a void, so it should not be declared as IrValue
+        irGenerator.generateStmt(operandExpr);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+
+    }
+
+    @Test
+    void testGenerateStmtDeclArithExpr() throws Exception {
+        int expectedIrSize = 2;
+        VariableSymbol variableSymbol = new VariableSymbol("arithExpr", Type.INT_T);
+
+        IntNum leftNum = new IntNum(5);
+        IntNum rightNum = new IntNum(4);
+
+        Expr exprLeft = new Operand(0, leftNum);
+        Expr exprRight = new Operand(0, rightNum);
+
+        ArithBinaryOpExpr arithBinOpExpr = new ArithBinaryOpExpr(0, ArithBinaryOp.ADD, exprLeft, exprRight);
+
+        Decl arithExpr = new Decl(0, Type.INT_T, "arithExpr", arithBinOpExpr);
+
+        arithExpr.setSymbolRef(variableSymbol);
+
+        // Method is a void, so it should not be declared as IrValue
+        irGenerator.generateStmt(arithExpr);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+
     }
 
     // LAV TEST FOR GENERATE PROGRAM
