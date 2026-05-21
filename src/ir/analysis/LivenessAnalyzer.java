@@ -9,13 +9,15 @@ import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
+@NoArgsConstructor
 public class LivenessAnalyzer {
     private HashMap<String, Set<String>> interference = new HashMap<>();
     private ControlFlowGraph cfg;
 
-    public LivenessAnalyzer(ControlFlowGraph cfg) {
+    public void runAnalysis(ControlFlowGraph cfg) {
         // Step 1: find gen/kill for instructions
         // Already on instruction when created using constructor.
         // Step 2: find gen/kill for blocks

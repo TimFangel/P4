@@ -1,0 +1,30 @@
+--- FUNCTIONS ---
+func x:
+param t0
+t1 := 20
+RET t1
+
+
+
+--- SETUP ---
+
+--- MAIN ---
+L0:
+t2 := true
+IF_FALSE t2 GOTO L1
+t2 := false
+L1:
+t3 := 2.2
+t4 := 200.0
+t6 := t3 + t4
+t7 := (FLOAT_TO_INT) t6
+t8 := 10 + t7
+t5 := t8
+t10 := t5 * 10
+t11 := t10 - 5
+t9 := t11
+t13 := CALL x, 23
+t14 := CALL x, 2
+t15 := t13 + t14
+t12 := t15
+GOTO L0

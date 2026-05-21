@@ -4,19 +4,41 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import exception.*;
+import exception.NoExprMatchException;
+import exception.NoStmtMatchException;
+import exception.NoValueMatchException;
+import exception.NonMatchingTypeException;
+import exception.ScopeException;
+import exception.TypeCastException;
 import frontend.abstract_syntax.component.Component;
-import frontend.abstract_syntax.expression.*;
-import frontend.abstract_syntax.expression.arith_expression.*;
-import frontend.abstract_syntax.expression.bool_expression.*;
+import frontend.abstract_syntax.expression.Cast;
+import frontend.abstract_syntax.expression.Expr;
+import frontend.abstract_syntax.expression.FuncCall;
+import frontend.abstract_syntax.expression.MemberAccess;
+import frontend.abstract_syntax.expression.Operand;
+import frontend.abstract_syntax.expression.VarExpr;
+import frontend.abstract_syntax.expression.arith_expression.ArithBinaryOpExpr;
+import frontend.abstract_syntax.expression.arith_expression.ArithUnaryOpExpr;
+import frontend.abstract_syntax.expression.bool_expression.BoolBinaryOpExpr;
+import frontend.abstract_syntax.expression.bool_expression.BoolUnaryOpExpr;
 import frontend.abstract_syntax.function.FuncDecl;
 import frontend.abstract_syntax.program.Program;
-import frontend.abstract_syntax.statement.*;
-import frontend.abstract_syntax.statement.main_statement.*;
+import frontend.abstract_syntax.statement.BlockStmt;
+import frontend.abstract_syntax.statement.Decl;
+import frontend.abstract_syntax.statement.Stmt;
+import frontend.abstract_syntax.statement.main_statement.AssStmt;
+import frontend.abstract_syntax.statement.main_statement.IfStmt;
+import frontend.abstract_syntax.statement.main_statement.ReturnStmt;
+import frontend.abstract_syntax.statement.main_statement.WhileStmt;
 import frontend.abstract_syntax.type.Type;
-import frontend.abstract_syntax.value.*;
-import frontend.symbol_table.*;
-import ir.util.*;
+import frontend.abstract_syntax.value.Bool;
+import frontend.abstract_syntax.value.FloatNum;
+import frontend.abstract_syntax.value.IntNum;
+import frontend.abstract_syntax.value.Value;
+import frontend.symbol_table.FunctionSymbol;
+import frontend.symbol_table.VariableSymbol;
+import ir.util.IrOperator;
+import ir.util.OperatorMapper;
 import lombok.Getter;
 
 /**
@@ -234,6 +256,7 @@ public class IrGenerator {
                             "Type mismatch! Expr: " + expr.getType() + " Result: " + temp.getType());
                 }
 
+                System.out.println("hej");
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, temp));
             } catch (Exception e) {
                 e.printStackTrace();

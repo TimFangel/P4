@@ -1,0 +1,28 @@
+functions {
+}
+
+setup {
+    component c {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: input;
+
+        int a = 67;
+    }
+}
+
+main {
+    bool p = true;
+    if (p) {
+        p = false;
+    }
+
+    float fih = 2.2;
+    float guh = -200.0;
+
+    int hh = -10 + (int) (fih + guh);
+    int c = hh * 10 - 5;
+
+    int gug = x(23) + x(2);
+}

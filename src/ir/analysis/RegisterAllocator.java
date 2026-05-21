@@ -38,7 +38,9 @@ public class RegisterAllocator {
             Map<String, Set<String>> interference, ControlFlowGraph cfg) {
         this.cfg = cfg;
         this.interference = interference;
+    }
 
+    public void runRegisterAllocator() {
         getTemporaries();
         System.out.println("All temporary variables: " + temps);
 

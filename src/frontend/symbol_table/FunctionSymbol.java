@@ -9,7 +9,7 @@ public class FunctionSymbol extends Symbol {
     private VariableSymbol parameterSymbolRef;
     private String returnIrName;
 
-    FunctionSymbol(String name, Type type) {
+    public FunctionSymbol(String name, Type type) {
         super(name, type);
     }
 
