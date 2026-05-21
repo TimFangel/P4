@@ -18,7 +18,12 @@ public class AssemblyGenerator {
      * Converts each ir instruction to assembly and writes it to a file
      * Also creates assembly setup
      * 
-     * @param cfg
+     * For instructions refer to
+     * https://www.cadence.com/content/dam/cadence-www/global/en_US/documents/tools/silicon-solutions/compute-ip/isa-summary.pdf
+     * And for setup (watchdog, pins) refer to
+     * https://documentation.espressif.com/esp32_datasheet_en.pdf
+     * 
+     * @param cfg          Control Flow Graph
      * @param outputFolder root folder for output
      * @param mainFolder   folder for program
      * @param filename     name of output file
