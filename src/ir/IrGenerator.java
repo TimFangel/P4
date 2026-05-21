@@ -4,19 +4,42 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import exception.*;
+import exception.NoExprMatchException;
+import exception.NoStmtMatchException;
+import exception.NoValueMatchException;
+import exception.NonMatchingTypeException;
+import exception.ScopeException;
+import exception.TypeCastException;
 import frontend.abstract_syntax.component.Component;
-import frontend.abstract_syntax.expression.*;
-import frontend.abstract_syntax.expression.arith_expression.*;
-import frontend.abstract_syntax.expression.bool_expression.*;
+import frontend.abstract_syntax.expression.Cast;
+import frontend.abstract_syntax.expression.Expr;
+import frontend.abstract_syntax.expression.FuncCall;
+import frontend.abstract_syntax.expression.MemberAccess;
+import frontend.abstract_syntax.expression.MemberAssStmt;
+import frontend.abstract_syntax.expression.Operand;
+import frontend.abstract_syntax.expression.VarExpr;
+import frontend.abstract_syntax.expression.arith_expression.ArithBinaryOpExpr;
+import frontend.abstract_syntax.expression.arith_expression.ArithUnaryOpExpr;
+import frontend.abstract_syntax.expression.bool_expression.BoolBinaryOpExpr;
+import frontend.abstract_syntax.expression.bool_expression.BoolUnaryOpExpr;
 import frontend.abstract_syntax.function.FuncDecl;
 import frontend.abstract_syntax.program.Program;
-import frontend.abstract_syntax.statement.*;
-import frontend.abstract_syntax.statement.main_statement.*;
+import frontend.abstract_syntax.statement.BlockStmt;
+import frontend.abstract_syntax.statement.Decl;
+import frontend.abstract_syntax.statement.Stmt;
+import frontend.abstract_syntax.statement.main_statement.AssStmt;
+import frontend.abstract_syntax.statement.main_statement.IfStmt;
+import frontend.abstract_syntax.statement.main_statement.ReturnStmt;
+import frontend.abstract_syntax.statement.main_statement.WhileStmt;
 import frontend.abstract_syntax.type.Type;
-import frontend.abstract_syntax.value.*;
-import frontend.symbol_table.*;
-import ir.util.*;
+import frontend.abstract_syntax.value.Bool;
+import frontend.abstract_syntax.value.FloatNum;
+import frontend.abstract_syntax.value.IntNum;
+import frontend.abstract_syntax.value.Value;
+import frontend.symbol_table.FunctionSymbol;
+import frontend.symbol_table.VariableSymbol;
+import ir.util.IrOperator;
+import ir.util.OperatorMapper;
 import lombok.Getter;
 
 /**
@@ -54,6 +77,41 @@ public class IrGenerator {
      */
     private IrValue newTemp(Type type) {
         return new IrValue("t" + tempCounter++, type);
+    }
+
+    /**
+     * Creates a new temporary with the given operand's type and an immutable
+     * assignment.
+     * 
+     * @param op to get the type of.
+     * @return Temporary variable with the input operand's type.
+     */
+    private IrValue generateImmutableAssignment(Operand op) {
+        IrValue result;
+        IrValue operandValue;
+
+        switch (op.getValue()) {
+            case IntNum in:
+                operandValue = new IrValue(String.valueOf(in.value()), Type.INT_T);
+                result = newTemp(Type.INT_T);
+                break;
+            case FloatNum ft:
+                operandValue = new IrValue(String.valueOf(ft.value()), Type.FLOAT_T);
+                result = newTemp(Type.FLOAT_T);
+                break;
+            case Bool b:
+                operandValue = new IrValue(b.value() ? "true" : "false", Type.BOOL_T);
+                result = newTemp(Type.BOOL_T);
+                break;
+
+            default:
+                throw new NoValueMatchException("No matching value found! Value: " + op.toString());
+        }
+
+        // Create assignment
+        createIR(new IrInstruction(IrOperator.ASS, operandValue, null, result));
+
+        return result;
     }
 
     /**
@@ -112,14 +170,19 @@ public class IrGenerator {
      */
     public IrValue generateExpr(Expr expr) {
         if (expr instanceof ArithBinaryOpExpr binOp) {
-            // generate left and right argument of expression.
-            IrValue left = generateExpr(binOp.getExprLeft());
-            IrValue right = generateExpr(binOp.getExprRight());
+            IrValue left;
+            IrValue right;
 
-            if (left.getType() != right.getType()) {
-                throw new NonMatchingTypeException(
-                        "[" + expr.getLineNumber() + "] Type mismatch! Left: " + left.getType() + " Right: "
-                                + right.getType());
+            // generate left and right subexpressions or immutable assignment.
+            if (binOp.getExprLeft() instanceof Operand o) {
+                left = generateImmutableAssignment(o);
+            } else {
+                left = generateExpr(binOp.getExprLeft());
+            }
+            if (binOp.getExprRight() instanceof Operand o) {
+                right = generateImmutableAssignment(o);
+            } else {
+                right = generateExpr(binOp.getExprRight());
             }
 
             // Create temporary value to hold result
@@ -133,32 +196,48 @@ public class IrGenerator {
         }
 
         if (expr instanceof ArithUnaryOpExpr unOp) {
+            // Generate assignment for immutables
             if (unOp.getExpr() instanceof Operand o) {
                 if (o.getValue() instanceof IntNum in) {
-                    return new IrValue(String.valueOf(in.value()), Type.INT_T);
-                } else if (o.getValue() instanceof FloatNum fn) {
-                    return new IrValue(String.valueOf(fn.value()), Type.FLOAT_T);
+                    return new IrValue("-" + String.valueOf(in.value()), Type.INT_T);
+                }
+
+                if (o.getValue() instanceof FloatNum fn) {
+                    return new IrValue("-" + String.valueOf(fn.value()), Type.FLOAT_T);
                 }
             }
 
-            IrValue left = generateExpr(unOp.getExpr());
+            // generate subexpression.
+            IrValue arg = generateExpr(unOp.getExpr());
 
-            IrValue temp = newTemp(left.getType());
+            if (arg.getType() != Type.INT_T && arg.getType() != Type.FLOAT_T) {
+                throw new NonMatchingTypeException("Type mismatch! argument: " + arg.getType());
+            }
 
-            // add instruction with temp var as result, and left as first argument.
-            createIR(new IrInstruction(operatorMapper.mapArithUna(unOp.getOp()), left, null, temp));
+            IrValue temp = newTemp(arg.getType());
+
+            // add instruction with temp var as result, and arg as first argument.
+            createIR(new IrInstruction(operatorMapper.mapArithUna(unOp.getOp()), arg, null, temp));
 
             return temp;
         }
 
         if (expr instanceof BoolBinaryOpExpr binOp) {
-            // generate left and right subexpressions.
-            IrValue left = generateExpr(binOp.getExprLeft());
-            IrValue right = generateExpr(binOp.getExprRight());
+            IrValue left;
+            IrValue right;
 
-            if (left.getType() != right.getType()) {
-                throw new NonMatchingTypeException(
-                        "Type mismatch! Left: " + left.getType() + " Right: " + right.getType());
+            // generate left and right subexpressions or immutable assignment.
+            if (binOp.getExprLeft() instanceof Operand o) {
+                left = generateImmutableAssignment(o);
+                generateStmt(new AssStmt(o.getLineNumber(), left.getName(), o));
+            } else {
+                left = generateExpr(binOp.getExprLeft());
+            }
+            if (binOp.getExprRight() instanceof Operand o) {
+                right = generateImmutableAssignment(o);
+                generateStmt(new AssStmt(o.getLineNumber(), right.getName(), o));
+            } else {
+                right = generateExpr(binOp.getExprRight());
             }
 
             IrValue temp = newTemp(Type.BOOL_T);
@@ -173,18 +252,27 @@ public class IrGenerator {
         }
 
         if (expr instanceof BoolUnaryOpExpr unOp) {
-            // generate subexpression.
-            IrValue left = generateExpr(unOp.getExpr());
+            // Catch invalid immutables expression and just return flipped value
+            if (unOp.getExpr() instanceof Operand o && o.getValue() instanceof Bool b) {
+                String value = String.valueOf(b.value());
+                // Negate value
+                value = value.compareTo("true") == 0 ? "false" : "true";
 
-            if (left.getType() != Type.BOOL_T) {
-                throw new NonMatchingTypeException("Type mismatch! Left: " + left.getType());
+                return new IrValue(value, Type.BOOL_T);
+            }
+
+            // generate subexpression.
+            IrValue arg = generateExpr(unOp.getExpr());
+
+            if (arg.getType() != Type.BOOL_T) {
+                throw new NonMatchingTypeException("Type mismatch! argument: " + arg.getType());
             }
 
             // new temporary variable to hold result.
-            IrValue temp = newTemp(left.getType());
+            IrValue temp = newTemp(arg.getType());
 
-            // add instruction with temp var as result, and left as first argument.
-            createIR(new IrInstruction(operatorMapper.mapBoolUna(unOp.getOp()), left, null, temp));
+            // add instruction with temp var as result, and arg as first argument.
+            createIR(new IrInstruction(operatorMapper.mapBoolUna(unOp.getOp()), arg, null, temp));
 
             return temp;
         }
@@ -249,6 +337,7 @@ public class IrGenerator {
                             "Type mismatch! Expr: " + expr.getType() + " Result: " + temp.getType());
                 }
 
+                System.out.println("hej");
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, temp));
             } catch (Exception e) {
                 e.printStackTrace();
@@ -266,10 +355,6 @@ public class IrGenerator {
                 // create an IrValue for the result.
                 IrValue result = new IrValue(symbol.getIrName(), symbol.getType());
 
-                if (result.getType() != expr.getType()) {
-                    throw new NonMatchingTypeException(
-                            "Type mismatch! Result: " + result.getType() + " Expr: " + expr.getType());
-                }
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, result));
             } catch (Exception e) {
                 e.printStackTrace();
@@ -281,10 +366,6 @@ public class IrGenerator {
         if (stmt instanceof IfStmt ifStmt) {
             // generate the condition of the if stmt.
             IrValue condition = generateExpr(ifStmt.getCondition());
-
-            if (condition.getType() != Type.BOOL_T) {
-                throw new NonMatchingTypeException("Condition is not a boolean! Type: " + condition.getType());
-            }
 
             String elseLabel = newLabel();
             // only
@@ -390,11 +471,6 @@ public class IrGenerator {
                 IrValue expr = generateExpr(decl.getValue());
                 IrValue result = newTemp(symbol);
 
-                if (expr.getType() != result.getType()) {
-                    throw new NonMatchingTypeException(
-                            "Type mismatch! Left: " + expr.getType() + " Right: " + result.getType());
-                }
-
                 IrInstruction variable = new IrInstruction(IrOperator.ASS, expr, null, result);
 
                 component.addVariable(variable);
@@ -402,6 +478,23 @@ public class IrGenerator {
 
             // Add the component to the list of IR.
             createIR(component);
+
+            return;
+        }
+
+        if (stmt instanceof MemberAssStmt memAssStmt) {
+            try {
+                // get symbol with relevant info and create subexpression.
+                VariableSymbol symbol = memAssStmt.getSymbolRef();
+                IrValue expr = generateExpr(memAssStmt.getValue());
+
+                // create an IrValue for the result.
+                IrValue result = new IrValue(symbol.getIrName(), symbol.getType());
+
+                createIR(new IrInstruction(IrOperator.ASS, expr, null, result));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
 
             return;
         }
@@ -429,8 +522,8 @@ public class IrGenerator {
         // SEPARATOR to distinguish between main and setup
         createIR(new IrInstruction(IrOperator.SEPARATOR, null, null, null));
 
-        // make label at start of main.
-        String mainStart = newLabel();
+        // make loop label at start of main.
+        String mainStart = "Lloop";
         createIR(new IrInstruction(IrOperator.LABEL, null, null, new IrValue(mainStart, Type.LABEL)));
 
         // Generate main
@@ -459,11 +552,13 @@ public class IrGenerator {
                         throw new IllegalArgumentException(
                                 "Could not create component polling for '" + comp.getName() + "'");
                 }
-
             }
         }
         // add the temp list to code list.
         code.addAll(temp);
+
+        // Add watchdog feed
+        createIR(new IrInstruction(IrOperator.FEED_WD, null, null, newTemp(Type.INT_T)));
 
         // make last instruction of main return to start of main for infinite loop.
         createIR(new IrInstruction(IrOperator.GOTO, null, null, new IrValue(mainStart, Type.LABEL)));

@@ -3,6 +3,9 @@ package backend;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
@@ -11,17 +14,49 @@ import ir.cfg.ControlFlowGraph;
 public class AssemblyGenerator {
     static int nextLabelNumber = 0;
 
-    public void run(ControlFlowGraph cfg, String filename) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename + ".a"))) {
-            for (BasicBlock block : cfg.getBlocks()) {
-                // Block name
-                writer.write("; B" + block.getId());
-                writer.newLine();
+    /**
+     * Converts each ir instruction to assembly and writes it to a file
+     * Also creates assembly setup
+     * 
+     * @param cfg
+     * @param outputFolder root folder for output
+     * @param mainFolder   folder for program
+     * @param filename     name of output file
+     * @throws IOException
+     */
+    public void run(ControlFlowGraph cfg, String outputFolder, String mainFolder, String filename) throws IOException {
+        // Create path for file
+        Path path = Paths.get(outputFolder, mainFolder, filename + ".S");
 
-                // Instructions
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
+            writer.write(writeHeader());
+            writer.newLine();
+            writer.write(WatchdogSetup.writeLiterals());
+            writer.newLine();
+
+            for (BasicBlock block : cfg.getBlocks()) {
+                // Add entry label and coprocessor, and watchdog setup
+                if (cfg.getEntry().equals(block)) {
+                    writer.write("app_main:");
+                    writer.newLine();
+
+                    writer.write(WatchdogSetup.writeMainWatchdogSetup());
+                    writer.newLine();
+                    writer.write(WatchdogSetup.writeRTCWatchdogSetup());
+                    writer.newLine();
+
+                    writer.write(writeCoprocessorSetup());
+                    writer.newLine();
+                }
+
+                // Write instructions
                 for (IrInstruction instr : block.getInstructions()) {
-                    InstructionWriter iw = new InstructionWriter(instr);
-                    writer.write(formatInstruction(iw.write(), instr.toString()));
+                    InstructionGenerator ig = new InstructionGenerator(instr);
+                    writer.write(InstructionFormatter.format(ig.write(), instr.toString()));
                 }
 
                 writer.newLine();
@@ -30,56 +65,29 @@ public class AssemblyGenerator {
     }
 
     public static String newLabel() {
-        return "L0" + ++nextLabelNumber;
+        return ".L0" + ++nextLabelNumber;
     }
 
-    private String formatInstruction(String str, String comment) {
-        String[] commentArr = new String[] { comment };
-        return formatInstruction(str, commentArr);
+    private String writeHeader() {
+        StringBuilder string = new StringBuilder();
+
+        string.append(InstructionFormatter.getCommentCharacter() + " ESP-IDF compiler setup\n");
+        string.append(".section .text\n"); // Set following section (everything) to instructions (text)
+        string.append(".global app_main\n"); // Set app_main as a global function so a compiler can see it
+        string.append(".literal_position\n"); // Set position of large constants to here (move after func if necessary)
+
+        return string.toString();
     }
 
-    private String formatInstruction(String str, String[] comments) {
-        final int insLen = 9;
-        final int argLen = 4;
+    private String writeCoprocessorSetup() {
+        StringBuilder string = new StringBuilder();
+        String title = InstructionFormatter.getCommentCharacter() + " Coprocessor setup\n";
 
-        // format: ins arg, arg, arg ; com
-        String format = "%-" + insLen + "s %" + argLen + "s %" + argLen + "s %" + argLen + "s %s\n";
-        StringBuilder result = new StringBuilder();
+        // Set up float coprocessor
+        string.append("MOVI a2, 2\n"); // Select coprocessor 1 (zero indexed)
+        string.append("WSR a2, CPENABLE\n"); // Enable coprocessors with a2
+        string.append("RSYNC"); // Confirm change with synchronization
 
-        String[] lines = str.split("\n");
-
-        // Write each line based on arg count
-        for (int i = 0; i < lines.length; i++) {
-            String[] tokens = lines[i].split(" ");
-            String com = "";
-
-            // Get comment if exists
-            if (comments.length > i) {
-                com = "; " + comments[i];
-            }
-
-            switch (tokens.length) {
-                case 2:
-                    result.append(String.format(format, tokens[0], tokens[1] + " ", "", "", com));
-                    break;
-                case 3:
-                    result.append(String.format(format, tokens[0], tokens[1], tokens[2] + " ", "", com));
-                    break;
-                case 4:
-                    result.append(String.format(format, tokens[0], tokens[1], tokens[2], tokens[3], com));
-                    break;
-
-                default:
-                    result.append(String.format(format, tokens[0] + " ", "", "", "", com));
-                    break;
-            }
-
-            int commentStartIndex = insLen + argLen * 3 + 4;
-            while (result.charAt(commentStartIndex) == ' ') {
-                result.deleteCharAt(commentStartIndex);
-            }
-        }
-
-        return result.toString();
+        return title + InstructionFormatter.format(string.toString(), "Enable float coprocessor");
     }
 }

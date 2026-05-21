@@ -44,8 +44,7 @@ public final class IrInstruction implements IrInstructionInterface {
         this.arg2 = arg2;
         this.result = result;
 
-        findGen();
-        findKill();
+        findGenKill();
     }
 
     /**
@@ -94,6 +93,9 @@ public final class IrInstruction implements IrInstructionInterface {
             case FUNC_INFO:
                 return "FUNC " + arg1.getName() + ":\n" + "  PARAM " + result.getName();
 
+                case FEED_WD:
+                    return "FEED_WD " + result.getName();
+
             default:
                 throw new UnrecognizedOperatorException("Unrecognized Operator (toString): " + operator.toString());
         }
@@ -140,20 +142,26 @@ public final class IrInstruction implements IrInstructionInterface {
         }
     }
 
-    private void findGen() {
+    private void findGenKill() {
+        // Types for which gen/kill should be found.
         Set<Type> set = EnumSet.of(Type.BOOL_T, Type.FLOAT_T, Type.INT_T, Type.FUNCTION, Type.COMPONENT);
 
-        // add arg1 and arg2 to gen, if valid type.
+        // Add arg1 and arg2 to gen if the type is valid and if they are temps.
         if (arg1 != null && set.contains(arg1.getType())) {
+            // Get argument name.
             String name = arg1.getName();
+
             if (name.charAt(0) == 't' && Character.isDigit(name.charAt(1))) {
                 gen.add(name);
             }
         }
 
         if (arg2 != null && set.contains(arg2.getType())) {
+            // Get argument name.
             String name = arg2.getName();
-            if (name.charAt(0) == 't' && Character.isDigit(name.charAt(1))) {
+
+            if (name.length() >= 2 && name.charAt(0) == 't' && Character.isDigit(name.charAt(1))) {
+                // In case the operator is for function declarations, add to kill.
                 if (operator == IrOperator.FUNC_INFO) {
                     kill.add(name);
                 } else {
@@ -161,19 +169,16 @@ public final class IrInstruction implements IrInstructionInterface {
                 }
             }
         }
-    }
 
-    private void findKill() {
-        Set<Type> set = EnumSet.of(Type.BOOL_T, Type.FLOAT_T, Type.INT_T, Type.FUNCTION, Type.COMPONENT);
-
-        // add result to kill, if valid type.
+        // Add result to kill if type is valid and if it is a temp.
         if (result != null && set.contains(result.getType())) {
+            // Get result name.
             String name = result.getName();
-            if (name.charAt(0) == 't' && Character.isDigit(name.charAt(1))) {
 
+            if (name.length() >= 2 && name.charAt(0) == 't' && Character.isDigit(name.charAt(1))) {
+                // In case the operator is for return statements or component write, add to gen.
                 if (operator == IrOperator.RET || operator == IrOperator.COMPW) {
                     gen.add(name);
-
                 } else {
                     kill.add(name);
                 }

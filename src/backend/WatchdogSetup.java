@@ -1,0 +1,155 @@
+package backend;
+
+import backend.util.WatchdogName;
+import backend.util.WriteProtectionState;
+import exception.RegisterException;
+import backend.util.WatchdogRegister;
+
+public class WatchdogSetup {
+    private WatchdogSetup() {
+    }
+
+    public static String writeLiterals() {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append(InstructionFormatter.getCommentCharacter() + "Watchdog literals\n");
+
+        for (WatchdogRegister literal : WatchdogRegister.values()) {
+            instructions.append(".set " + literal.name() + " " + literal.value + "\n");
+        }
+
+        return instructions.toString();
+    }
+
+    /**
+     * Create main watchdog (MWDT0) setup instructions
+     * Enabling watchdog for system reset after:
+     * 80 MHz / 26.000.000 = 82 seconds
+     * 
+     * @return setup instructions
+     */
+    public static String writeMainWatchdogSetup() {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append(InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer setup\n");
+
+        // Setup instruction sequence
+        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT0, "a14"));
+        instructions.append(changeWatchdogConfiguration(WatchdogName.MWDT0));
+        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT0, "a14"));
+
+        return instructions.toString();
+    }
+
+    /**
+     * Create RTC watchdog (RWDT) setup instructions
+     * Disabling watchdog
+     * 
+     * @return setup instructions
+     */
+    public static String writeRTCWatchdogSetup() {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append(InstructionFormatter.getCommentCharacter() + "RTC watchdog timer setup\n");
+
+        // Setup instruction sequence
+        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.RWDT, "a14"));
+        instructions.append(changeWatchdogConfiguration(WatchdogName.RWDT));
+        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.RWDT, "a14"));
+
+        return instructions.toString();
+    }
+
+    /**
+     * 
+     * @param register available register (not a15)
+     * @return feed instructions
+     */
+    public static String writeMainWatchdogFeed(String register) {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append("\n" + InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer feeding\n");
+
+        // Setup instruction sequence
+        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT0, "a14"));
+        instructions.append(writeWatchdogFeed(WatchdogName.MWDT0, register));
+        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT0, "a14"));
+
+        return instructions.toString() + "\n";
+    }
+
+    /**
+     * Creates instructions for feeding/resetting a watchdog
+     * 
+     * @param name     watchdog name
+     * @param register available register (not a15)
+     * @return feed instructions
+     */
+    public static String writeWatchdogFeed(WatchdogName name, String register) {
+        if (register.compareTo("a15") == 0) {
+            throw new RegisterException("Cannot use register a15");
+        }
+
+        // Feed watchdog
+        String instructions = """
+                MOVI a15, %s_WDT_FEED
+                MOVI %s, WDT_FEED_VALUE
+                S32I a15, %s
+                """.formatted(name, register, register);
+
+        return InstructionFormatter.formatLong(instructions, "Feed watchdog");
+    }
+
+    /**
+     * Creates instructions for enabling or disabling watchdog write protection
+     * 
+     * @param setState enable or disable protection
+     * @param name     watchdog name
+     * @param register available register (not a15)
+     * @return write protection change instructions
+     */
+    private static String changeWriteProtection(WriteProtectionState setState, WatchdogName name, String register) {
+        if (register.compareTo("a15") == 0) {
+            throw new RegisterException("Cannot use register a15");
+        }
+
+        // Write key for disable and 0 for enable
+        String key = setState == WriteProtectionState.DISABLE ? "WDT_WRITE_KEY_VALUE" : "0";
+
+        // Write key to protection register address
+        String instructions = """
+                MOVI a15, %s_PROTECT
+                MOVI %s, %s
+                S32I a15, %s
+                """.formatted(name, register, key, register);
+
+        return InstructionFormatter.formatLong(instructions, setState.toString() + " write protection");
+    }
+
+    /**
+     * Changes watchdog configuration to X_CONFIG_VALUE
+     * Also changes prescalar if available
+     * 
+     * @param name of watchdog
+     * @return watchdog configuration update instructions
+     */
+    private static String changeWatchdogConfiguration(WatchdogName name) {
+        StringBuilder instructions = new StringBuilder();
+        String comments = "Configure watchdog";
+
+        // Write configuration to register
+        instructions.append("""
+                MOVI a15, %s_CONFIG
+                MOVI a14, %s_CONFIG_VALUE
+                S32I a15, a14
+                """.formatted(name, name));
+
+        // Set prescalar (not available for RWDT)
+        if (name != WatchdogName.RWDT) {
+
+            instructions.append("""
+                    MOVI a15, %s_PRESCALAR
+                    MOVI a14, %s_PRESCALAR_VALUE
+                    S32I a15, a14
+                    """.formatted(name, name));
+        }
+
+        return InstructionFormatter.formatLong(instructions.toString(), comments);
+    }
+}
