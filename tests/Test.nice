@@ -1,4 +1,7 @@
 functions {
+    int func a(int b) {
+        return b;
+    }
 }
 
 setup {
@@ -13,6 +16,8 @@ setup {
 }
 
 main {
+    int d = a(2);
+
     bool p = true;
     if (p) {
         p = false;
@@ -21,5 +26,5 @@ main {
     float fih = 2.2;
     float guh = -200.0;
 
-    int hh = -10 + (int) (fih + guh);
+int q = 1 + 2;
 }
