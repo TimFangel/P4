@@ -10,7 +10,6 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
-import java.util.ArrayList;
 
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -18,6 +17,7 @@ import org.junit.jupiter.api.TestFactory;
 import frontend.abstract_syntax.program.Program;
 import frontend.coco.Parser;
 import frontend.coco.Scanner;
+import integration.util.FileFinder;
 
 class LexerParserTest {
     static final Path basePath = Paths.get("tests", "resources", "integration", "lexer-parser");
@@ -27,8 +27,8 @@ class LexerParserTest {
     static final String AST_FILE_EXTENSION = ".txt";
 
     // Read all filenames in the directories
-    List<String> codeFiles = listFilesForFolder(basePath.resolve(CODE_PATH).toFile(), CODE_FILE_EXTENSION);
-    List<String> astFiles = listFilesForFolder(basePath.resolve(AST_PATH).toFile(), AST_FILE_EXTENSION);
+    List<String> codeFiles = FileFinder.listFilesForFolder(basePath.resolve(CODE_PATH).toFile(), CODE_FILE_EXTENSION);
+    List<String> astFiles = FileFinder.listFilesForFolder(basePath.resolve(AST_PATH).toFile(), AST_FILE_EXTENSION);
 
     @TestFactory
     Stream<DynamicTest> main() {
@@ -75,27 +75,6 @@ class LexerParserTest {
         return astFile;
     }
 
-    public List<String> listFilesForFolder(final File folder) {
-        return listFilesForFolder(folder, "");
-    }
-
-    public List<String> listFilesForFolder(final File folder, String fileExtension) {
-        List<String> list = new ArrayList<>();
-
-        // Read every file in directory
-        for (final File fileEntry : folder.listFiles()) {
-            if (fileEntry.isDirectory()) {
-                list.addAll(listFilesForFolder(fileEntry, fileExtension));
-            } else if (!fileEntry.getPath().endsWith(fileExtension)) {
-                fail("Expected file with extension '" + fileExtension + "' but got '" + fileEntry.getPath() + "'.");
-            } else {
-                list.add(fileEntry.toPath().normalize().toString());
-            }
-        }
-
-        return list;
-    }
-
     // Main program copy
     static String parse(String fileName) {
         Program ast = null;
@@ -104,7 +83,6 @@ class LexerParserTest {
             parser.Parse();
 
             if (parser.hasErrors()) {
-                System.out.println("Parse errors.");
                 fail("Parser errors");
             }
 
