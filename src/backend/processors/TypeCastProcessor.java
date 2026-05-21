@@ -13,7 +13,7 @@ public class TypeCastProcessor {
 
     public TypeCastProcessor(IrValue result, IrValue arg1, IrOperator operator) {
         this.result = result;
-        this.result = arg1;
+        this.arg1 = arg1;
         this.operator = operator;
     }
     
