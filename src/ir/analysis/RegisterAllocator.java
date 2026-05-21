@@ -15,8 +15,8 @@ import ir.cfg.ControlFlowGraph;
 import lombok.Getter;
 import frontend.abstract_syntax.type.Type;
 
+@Getter
 public class RegisterAllocator {
-    @Getter
     ControlFlowGraph cfg;
     Map<String, Set<String>> interference;
     List<String> temps = new ArrayList<>();
