@@ -2,12 +2,19 @@ package ir;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import exception.TypeCastException;
+import frontend.abstract_syntax.component.Component;
+import frontend.abstract_syntax.component.constants.DirectionComp;
+import frontend.abstract_syntax.component.constants.ProtocolComp;
+import frontend.abstract_syntax.component.constants.component_types.DirectionType;
+import frontend.abstract_syntax.component.constants.component_types.ProtocolType;
 import frontend.abstract_syntax.expression.Cast;
 import frontend.abstract_syntax.expression.Expr;
 import frontend.abstract_syntax.expression.FuncCall;
@@ -22,11 +29,18 @@ import frontend.abstract_syntax.expression.enums.ArithBinaryOp;
 import frontend.abstract_syntax.expression.enums.ArithUnaryOp;
 import frontend.abstract_syntax.expression.enums.BoolBinaryOp;
 import frontend.abstract_syntax.expression.enums.BoolUnaryOp;
+import frontend.abstract_syntax.function.FuncDecl;
+import frontend.abstract_syntax.statement.BlockStmt;
 import frontend.abstract_syntax.statement.Decl;
+import frontend.abstract_syntax.statement.main_statement.AssStmt;
+import frontend.abstract_syntax.statement.main_statement.IfStmt;
+import frontend.abstract_syntax.statement.main_statement.ReturnStmt;
+import frontend.abstract_syntax.statement.main_statement.WhileStmt;
 import frontend.abstract_syntax.type.Type;
 import frontend.abstract_syntax.value.Bool;
 import frontend.abstract_syntax.value.FloatNum;
 import frontend.abstract_syntax.value.IntNum;
+import frontend.symbol_table.ComponentSymbol;
 import frontend.symbol_table.FunctionSymbol;
 import frontend.symbol_table.VariableSymbol;
 
@@ -118,18 +132,18 @@ class IrGeneratorTest {
         newTempSymbolMethod.setAccessible(true);
 
         // Invoke the private method
-        IrValue temp0 = (IrValue) newTempSymbolMethod.invoke(irGenerator, testVariableSymbol);
+        IrValue result = (IrValue) newTempSymbolMethod.invoke(irGenerator, testVariableSymbol);
 
         // Check that the name and type is correct
-        Assertions.assertEquals("t0", temp0.getName());
-        Assertions.assertEquals(Type.INT_T, temp0.getType());
+        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals(Type.INT_T, result.getType());
 
     }
 
     // Declare function first, then find scope
     // Method uses a private field so it needs reflection
     @Test
-    void testCreateIr() throws Exception {
+    void testCreateIR() throws Exception {
 
         IrValue paramIrValue = new IrValue("x", Type.INT_T);
 
@@ -143,19 +157,20 @@ class IrGeneratorTest {
         // Make private field accessible
         currentFunctionField.setAccessible(true);
 
-        // Sets the newFunction to currentFunctionField
+        // Sets the newFunction to currentFunctionField in irGenerator
         currentFunctionField.set(irGenerator, newFunction);
 
         IrInstruction irInstruction = new IrInstruction(null, paramIrValue, paramIrValue, paramIrValue);
 
         // Creates access to private method CreateIr
-        Method createIrMethod = IrGenerator.class.getDeclaredMethod("createIr", IrInstructionInterface.class);
+        Method createIrMethod = IrGenerator.class.getDeclaredMethod("createIR", IrInstructionInterface.class);
 
         createIrMethod.setAccessible(true);
 
         createIrMethod.invoke(irGenerator, irInstruction);
 
         Assertions.assertTrue(newFunction.getFuncBody().contains(irInstruction));
+
     }
 
     // Public method, does not need reflection
@@ -192,6 +207,8 @@ class IrGeneratorTest {
 
     }
 
+    /*--------------------------TEST FOR GENERATE EXPRESSIONS----------------------------------- */
+
     @Test
     void testGenerateExprArithBinaryOpExp() throws Exception {
 
@@ -217,18 +234,22 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateExprArithUnaryOpExp() throws Exception {
-        int expectedIrSize = 0;
+        int expectedIrSize = 1;
 
-        IntNum intNum = new IntNum(10);
+        IntNum intNum = new IntNum(-10);
+        VarExpr varExpr = new VarExpr(0, "t0");
+        VariableSymbol variableSymbol = new VariableSymbol("t0", Type.INT_T);
+        varExpr.setSymbolRef(variableSymbol);
+
         Operand operand = new Operand(0, intNum);
-        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, operand);
+        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, varExpr);
 
         IrValue result = irGenerator.generateExpr(arithUnaryOpExpr);
 
-        Assertions.assertEquals("10", result.getName());
+        Assertions.assertEquals("-10", result.getName());
         Assertions.assertEquals(Type.INT_T, result.getType());
 
-        // Verify that the code contains 0 ir
+        // Verify that the code contains 1 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -257,7 +278,7 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateBoolUnaryOpExpr() throws Exception {
-        int expectedIrSize = 0;
+        int expectedIrSize = 1;
         Bool bool = new Bool(true);
         Operand operand = new Operand(0, bool);
 
@@ -268,7 +289,7 @@ class IrGeneratorTest {
         Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
-        // Verify that function body contains 0 ir
+        // Verify that function body contains 1 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -352,7 +373,8 @@ class IrGeneratorTest {
         Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.INT_T, result.getType());
     }
-    // LAV TEST FOR GENERATE STM
+
+    /*--------------------------TESTS FOR GENERATE STATEMENTS----------------------------------- */
 
     @Test
     void testGenerateStmtDeclOperandExpr() throws Exception {
@@ -370,12 +392,13 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(operandExpr);
 
+        // Verify that the code contains 1 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     @Test
-    void testGenerateStmtDeclArithExpr() throws Exception {
+    void testGenerateDeclArithExpr() throws Exception {
         int expectedIrSize = 2;
         VariableSymbol variableSymbol = new VariableSymbol("arithExpr", Type.INT_T);
 
@@ -394,11 +417,201 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(arithExpr);
 
+        // Verify that the code contains 2 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
+    @Test
+    void testGenerateAssStm() throws Exception {
+
+        int expectedIrSize = 1;
+
+        VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
+        variableSymbol.setIrName("t0");
+
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        AssStmt assStmt = new AssStmt(0, "assStmt", operand);
+        assStmt.setSymbolRef(variableSymbol);
+
+        irGenerator.generateStmt(assStmt);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+    }
+
+    // NOT DONE
+    @Test
+    void testGenerateIfStm() throws Exception {
+
+        int expectedIrSize = 4;
+
+        Bool bool = new Bool(true);
+        Operand condition = new Operand(0, bool);
+
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+        IntNum intNum2 = new IntNum(20);
+        Operand operand2 = new Operand(0, intNum2);
+
+        Decl declThen = new Decl(0, Type.INT_T, "decl", operand);
+        BlockStmt thensStmt = new BlockStmt(0, declThen);
+
+        Decl declElse = new Decl(0, Type.INT_T, "decl", operand2);
+        BlockStmt elseStmt = new BlockStmt(0, declElse);
+
+        IfStmt ifStmt = new IfStmt(0, condition, thensStmt, elseStmt);
+
+        irGenerator.generateStmt(ifStmt);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+    }
+
+    // WHILE
+
+    @Test
+    void testGenerateWhileStmt() throws Exception {
+
+        int expectedIrSize = 4;
+
+        Bool bool = new Bool(true);
+        Operand condition = new Operand(0, bool);
+
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        Decl whileBody = new Decl(0, Type.INT_T, "decl", operand);
+        BlockStmt blockStmt = new BlockStmt(0, whileBody);
+
+        WhileStmt whileStmt = new WhileStmt(0, condition, blockStmt);
+
+        irGenerator.generateStmt(whileStmt);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+    }
+
+    @Test
+    void testGenerateStmtBlockStm() throws Exception {
+        int expectedIrSize = 1;
+
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        Decl decl = new Decl(0, Type.INT_T, "decl", operand);
+        VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
+        variableSymbol.setIrName("t0");
+        decl.setSymbolRef(variableSymbol);
+
+        BlockStmt blockStmt = new BlockStmt(0, decl);
+
+        irGenerator.generateStmt(decl);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+
+    }
+
+    // Return stm for a func stmt
+    @Test
+    void testGenerateReturnStm() throws Exception {
+        int expectedIrSize = 1;
+
+        // Create a function for the func stmt
+        IrValue paramIrValue = new IrValue("x", Type.INT_T);
+
+        IrFunction newFunction = new IrFunction("funcTest", paramIrValue,
+                Type.INT_T);
+
+        // Create field called currentFunctionField with the getDeclaredField method
+        // getDeclaredField method makes access to currentFunction private field
+        Field currentFunctionField = IrGenerator.class.getDeclaredField("currentFunction");
+
+        // Make private field accessible
+        currentFunctionField.setAccessible(true);
+
+        // Sets the newFunction to currentFunctionField in irGenerator
+        currentFunctionField.set(irGenerator, newFunction);
+
+        // Expr for return stmt
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+
+        // The return stmt
+        ReturnStmt returnStmt = new ReturnStmt(0, operand);
+
+        FunctionSymbol functionSymbol = new FunctionSymbol("x", Type.INT_T);
+        functionSymbol.setReturnIrName("t0");
+        returnStmt.setSymbolRef(functionSymbol);
+
+        irGenerator.generateStmt(returnStmt);
+
+        List<IrInstructionInterface> a = irGenerator.getCode();
+
+        Assertions.assertEquals(expectedIrSize, newFunction.getFuncBody().size());
+        currentFunctionField.set(irGenerator, null);
+    }
+
+    @Test
+    void testGenerateFuncDecl() throws Exception {
+        int expectedIrSize = 1;
+
+        // Declaration for statement that will be used in blockStmt
+        IntNum intNum = new IntNum(10);
+        Operand operand = new Operand(0, intNum);
+        Decl decl = new Decl(0, Type.INT_T, "decl", operand);
+        VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
+        variableSymbol.setIrName("t0");
+        decl.setSymbolRef(variableSymbol);
+
+        // Make a statement for funcDecl
+        BlockStmt blockStmt = new BlockStmt(0, decl);
+
+        FuncDecl funcDecl = new FuncDecl(0, Type.INT_T, "x", Type.INT_T, "param", blockStmt);
+
+        irGenerator.generateStmt(funcDecl);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+    }
+
+    // COMP
+    @Test
+    void testGenerateComponentWithVariables() throws Exception {
+
+        int expectedIrSize = 1;
+
+        String componentName = "x";
+        IntNum porIntNum = new IntNum(2);
+        Operand port = new Operand(0, porIntNum);
+        ProtocolComp protocol = new ProtocolComp(0, ProtocolType.DIGITAL);
+        IntNum intervalIntNum = new IntNum(1000);
+        Operand interval = new Operand(0, intervalIntNum);
+        DirectionComp direction = new DirectionComp(0, DirectionType.INPUT);
+
+        IntNum mangoIntNum = new IntNum(1);
+        Operand mangoExpr = new Operand(0, mangoIntNum);
+        Decl decl = new Decl(0, Type.INT_T, "mango", mangoExpr);
+
+        VariableSymbol variableSymbol = new VariableSymbol("mango", Type.INT_T);
+        decl.setSymbolRef(variableSymbol);
+
+        List<Decl> variables = new ArrayList<>();
+
+        Component component = new Component(0, componentName, port, protocol, interval, direction, variables);
+
+        ComponentSymbol componentSymbol = new ComponentSymbol(componentName, Type.COMPONENT);
+        component.setSymbolRef(componentSymbol);
+
+        irGenerator.generateStmt(component);
+
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+
+    }
+
+    /*--------------------------TEST FOR GENERATE PROGRAM----------------------------------- */
+
     // LAV TEST FOR GENERATE PROGRAM
+
+    /*--------------------------TEST FOR TYPE CASTING----------------------------------- */
 
     // Public method so it does not need reflection
     @Test
@@ -408,6 +621,7 @@ class IrGeneratorTest {
         IrValue result = irGenerator.typeCast(intValue, Type.INT_T);
 
         Assertions.assertEquals(Type.INT_T, result.getType());
+
     }
 
     @Test
