@@ -27,6 +27,7 @@ public class LivenessAnalyzer {
         // Step 4: do fixed-point analysis for instructions (?)
         this.cfg = instructionLevelLiveness(this.cfg);
         // Step 5: find interference
+        interference.clear();
         computeInterference(cfg);
         System.out.println(interference);
     }
