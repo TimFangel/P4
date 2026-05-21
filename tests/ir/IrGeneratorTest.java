@@ -409,7 +409,8 @@ class IrGeneratorTest {
 
         int expectedIrSize = 1;
 
-        VariableSymbol variableSymbol = new VariableSymbol("epxr", Type.INT_T);
+        VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
+        variableSymbol.setIrName("t0");
 
         IntNum intNum = new IntNum(10);
         Operand operand = new Operand(0, intNum);
@@ -438,6 +439,9 @@ class IrGeneratorTest {
         Operand operand = new Operand(0, intNum);
 
         Decl decl = new Decl(0, Type.INT_T, "decl", operand);
+        VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
+        variableSymbol.setIrName("t0");
+        decl.setSymbolRef(variableSymbol);
 
         BlockStmt blockStmt = new BlockStmt(0, decl);
 
