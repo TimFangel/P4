@@ -28,7 +28,7 @@ public class IrPrinter {
      */
     public void printIR(String filename) throws IOException {
         // create the BufferedWriter, which writes to filename.NICEIR.
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename + ".NICEIR"))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename + ".niceir"))) {
             List<IrInstructionInterface> code = ir.getCode();
             int i = 0;
 

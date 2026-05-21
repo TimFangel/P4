@@ -20,7 +20,7 @@ import frontend.coco.Parser;
 import frontend.coco.Scanner;
 
 class LexerParserTest {
-    static final Path basePath = Paths.get("tests", "resources", "implementation", "lexer-parser");
+    static final Path basePath = Paths.get("tests", "resources", "integration", "lexer-parser");
     static final String CODE_PATH = "code";
     static final String CODE_FILE_EXTENSION = ".NICE";
     static final String AST_PATH = "ast";
