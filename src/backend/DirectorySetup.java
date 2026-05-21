@@ -26,23 +26,21 @@ public class DirectorySetup {
             return;
         }
 
-        File[] subfiles = file.listFiles();
-        if (subfiles == null) {
-            throw new DirectoryException("Could not list directory contents: " + file.getAbsolutePath());
-        }
+        if (file.isDirectory()) {
+            File[] subfiles = file.listFiles();
+            if (subfiles == null) {
+                throw new DirectoryException("Could not list directory contents: " + file.getAbsolutePath());
+            }
 
-        // Recursively delete files
-        for (File subfile : subfiles) {
-
-            if (subfile.isDirectory()) {
+            // Recursively delete files and subdirectories
+            for (File subfile : subfiles) {
                 deleteDirectory(subfile);
             }
+        }
 
-            // delete files and empty folders
-            if (!subfile.delete()) {
-                throw new DirectoryException("Could not delete file: " + file.getAbsolutePath());
-            }
-
+        // Delete the file or now-empty directory (including the root)
+        if (!file.delete()) {
+            throw new DirectoryException("Could not delete file: " + file.getAbsolutePath());
         }
     }
 
