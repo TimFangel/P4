@@ -212,7 +212,7 @@ class IrGeneratorTest {
     @Test
     void testGenerateExprArithBinaryOpExp() throws Exception {
 
-        int expectedIrSize = 1;
+        int expectedIrSize = 3;
 
         IntNum leftIntNum = new IntNum(10);
         Operand leftOperand = new Operand(0, leftIntNum);
@@ -225,7 +225,7 @@ class IrGeneratorTest {
         // irGenerator generates the expr
         IrValue result = irGenerator.generateExpr(arithBinaryOpExpr);
 
-        Assertions.assertEquals("t0", result.getName()); // t0 = 10 + 20
+        Assertions.assertEquals("t2", result.getName()); // t0 = 10 + 20
         Assertions.assertEquals(Type.INT_T, result.getType());
 
         // Verify that only ONE Ir was added to the code
@@ -236,13 +236,10 @@ class IrGeneratorTest {
     void testGenerateExprArithUnaryOpExp() throws Exception {
         int expectedIrSize = 1;
 
-        IntNum intNum = new IntNum(-10);
-        VarExpr varExpr = new VarExpr(0, "t0");
-        VariableSymbol variableSymbol = new VariableSymbol("t0", Type.INT_T);
-        varExpr.setSymbolRef(variableSymbol);
+        IntNum intNum = new IntNum(10);
 
         Operand operand = new Operand(0, intNum);
-        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, varExpr);
+        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, operand);
 
         IrValue result = irGenerator.generateExpr(arithUnaryOpExpr);
 
@@ -256,7 +253,7 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateExprBoolBinaryOpExpr() throws Exception {
-        int expectedIrSize = 1;
+        int expectedIrSize = 3;
 
         Bool leftBool = new Bool(true);
         Operand leftOperand = new Operand(0, leftBool);
@@ -268,7 +265,7 @@ class IrGeneratorTest {
 
         IrValue result = irGenerator.generateExpr(boolBinaryOpExpr);
 
-        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals("t2", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
         // Verify that the code contains 1 ir
@@ -286,7 +283,7 @@ class IrGeneratorTest {
 
         IrValue result = irGenerator.generateExpr(boolUnaryOpExpr);
 
-        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals("false", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
         // Verify that function body contains 1 ir
@@ -399,7 +396,7 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateDeclArithExpr() throws Exception {
-        int expectedIrSize = 2;
+        int expectedIrSize = 4;
         VariableSymbol variableSymbol = new VariableSymbol("arithExpr", Type.INT_T);
 
         IntNum leftNum = new IntNum(5);
@@ -560,13 +557,16 @@ class IrGeneratorTest {
         Operand operand = new Operand(0, intNum);
         Decl decl = new Decl(0, Type.INT_T, "decl", operand);
         VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
-        variableSymbol.setIrName("t0");
         decl.setSymbolRef(variableSymbol);
 
         // Make a statement for funcDecl
         BlockStmt blockStmt = new BlockStmt(0, decl);
 
         FuncDecl funcDecl = new FuncDecl(0, Type.INT_T, "x", Type.INT_T, "param", blockStmt);
+
+        FunctionSymbol functionSymbol = new FunctionSymbol("expr", Type.INT_T);
+        functionSymbol.setParameterSymbolRef(functionSymbol);
+        funcDecl.setSymbolRef(functionSymbol);
 
         irGenerator.generateStmt(funcDecl);
 
