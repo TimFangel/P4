@@ -15,6 +15,7 @@ import frontend.abstract_syntax.expression.Cast;
 import frontend.abstract_syntax.expression.Expr;
 import frontend.abstract_syntax.expression.FuncCall;
 import frontend.abstract_syntax.expression.MemberAccess;
+import frontend.abstract_syntax.expression.MemberAssStmt;
 import frontend.abstract_syntax.expression.Operand;
 import frontend.abstract_syntax.expression.VarExpr;
 import frontend.abstract_syntax.expression.arith_expression.ArithBinaryOpExpr;
