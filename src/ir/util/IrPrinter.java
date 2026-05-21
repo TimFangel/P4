@@ -27,10 +27,10 @@ public class IrPrinter {
     /**
      * Prints IR to a file with the given input as name.10T
      * 
-     * @param filename name of file to write to.
+     * @param outputFolder root output folder
+     * @param mainFolder   project files folder
+     * @param filename     name of file to write to.
      */
-    public void printIR(String filename) throws IOException {
-
     public void printIR(String outputFolder, String mainFolder, String filename) throws IOException {
         // Create path for file
         Path path = Paths.get(outputFolder, mainFolder, filename + ".NICEIR");
