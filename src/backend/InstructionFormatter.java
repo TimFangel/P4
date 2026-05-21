@@ -63,7 +63,7 @@ public final class InstructionFormatter {
         String com = "";
         StringBuilder newLine = new StringBuilder();
 
-        String[] tokens = line.split(" ");
+        String[] tokens = line.trim().split(" ");
 
         // Get comment if exists
         if (!comment.isBlank()) {

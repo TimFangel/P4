@@ -22,7 +22,4 @@ main {
     float guh = -200.0;
 
     int hh = -10 + (int) (fih + guh);
-    int c = hh * 10 - 5;
-
-    int gug = x(23) + x(2);
 }
