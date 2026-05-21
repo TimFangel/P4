@@ -50,9 +50,9 @@ public class WatchdogSetup {
         instructions.append(InstructionFormatter.getCommentCharacter() + "RTC watchdog timer setup\n");
 
         // Setup instruction sequence
-        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT0, "a14"));
+        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.RWDT, "a14"));
         instructions.append(changeWatchdogConfiguration(WatchdogName.RWDT));
-        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT0, "a14"));
+        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.RWDT, "a14"));
 
         return instructions.toString();
     }
