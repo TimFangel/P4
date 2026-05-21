@@ -159,6 +159,11 @@ public class SemanticAnalyzer {
     }
 
     void visit(FuncDecl fd) {
+        if (fd.getIdentifier().matches("^[abf]\\d+$")) {
+            throw new IllegalArgumentException(
+                    "Function identifiers matching the register pattern cannot be used e.g. a0, b2 or f9");
+        }
+
         // Attempt to create a new symbol for the declared function.
         try {
             currentFunctionSymbol = symbolTable.newFunctionSymbol(fd.getIdentifier(), fd.getReturnType());

@@ -3,6 +3,9 @@ package ir.util;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 import ir.IrComponent;
@@ -24,11 +27,20 @@ public class IrPrinter {
     /**
      * Prints IR to a file with the given input as name.10T
      * 
-     * @param filename name of file to write to.
+     * @param outputFolder root output folder
+     * @param mainFolder   project files folder
+     * @param filename     name of file to write to.
      */
-    public void printIR(String filename) throws IOException {
+    public void printIR(String outputFolder, String mainFolder, String filename) throws IOException {
+        // Create path for file
+        Path path = Paths.get(outputFolder, mainFolder, filename + ".NICEIR");
+
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+
         // create the BufferedWriter, which writes to filename.NICEIR.
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename + ".niceir"))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             List<IrInstructionInterface> code = ir.getCode();
             int i = 0;
 

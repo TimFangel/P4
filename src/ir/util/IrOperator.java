@@ -7,5 +7,5 @@ public enum IrOperator {
     NEG, AND, OR, NOT, RET,
     INT_TO_FLOAT, FLOAT_TO_INT, CALL,
     PORT_SETUP, SEPARATOR, FUNC_INFO,
-    COMPR, COMPW
+    COMPR, COMPW, FEED_WD
 }
