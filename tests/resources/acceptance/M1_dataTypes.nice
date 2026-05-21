@@ -1,0 +1,27 @@
+functions{
+
+}
+
+setup{
+    component light{
+        port: 2; 
+        protocol: digital; 
+        interval: 1000; 
+        direction: output;
+
+        bool turnedOnStatus = true; 
+
+    }
+    component accelerometer {
+        port: 5; 
+        protocol: analog; 
+        interval: 10000; 
+        direction: input;
+
+        float speed = 0.0; 
+    }
+}
+
+main{
+    int x = 2; 
+}

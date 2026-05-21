@@ -1,0 +1,47 @@
+functions{
+
+}
+
+setup{
+    component fan{
+        port: 2; 
+        protocol: digital; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false; 
+    }
+
+    component button{
+        port: 14; 
+        protocol: digital; 
+        interval: 1000; 
+        direction: input;
+
+        bool on = false;  
+    }
+
+    component thermometer{
+        port: 15; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: input;
+
+        float temperature = 0.0;  
+    }    
+}
+
+main{
+    // while above 27 degrees, turn on fan
+    while(thermometer.temperature >= 27.0){
+        fan.on = true; 
+    } 
+    
+    // turn on fan if button is pressed, but turn off if not 
+    if(button.on){
+        fan.on = true; 
+    } else {
+        fan.on = false; 
+    }
+
+}
