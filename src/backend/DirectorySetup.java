@@ -26,8 +26,13 @@ public class DirectorySetup {
             return;
         }
 
+        File[] subfiles = file.listFiles();
+        if (subfiles == null) {
+            throw new DirectoryException("Could not list directory contents: " + file.getAbsolutePath());
+        }
+
         // Recursively delete files
-        for (File subfile : file.listFiles()) {
+        for (File subfile : subfiles) {
 
             if (subfile.isDirectory()) {
                 deleteDirectory(subfile);
