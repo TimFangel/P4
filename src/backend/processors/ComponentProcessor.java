@@ -176,11 +176,12 @@ public class ComponentProcessor {
         StringBuilder instructions = new StringBuilder();
         instructions.append(InstructionFormatter.getCommentCharacter() + "GPIO literals\n");
 
-        LITERALS.forEach((name, value) -> {
-            instructions.append(".set " + name + " " + value + "\n");
+        LITERALS.keySet().stream().sorted().forEach(name -> {
+            instructions.append(".set " + name + " " + LITERALS.get(name) + "\n");
         });
 
         return instructions.toString();
+    }
     }
 
     /**
