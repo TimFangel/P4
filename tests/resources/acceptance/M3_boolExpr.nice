@@ -1,9 +1,8 @@
-functions{
-
+functions {
 }
 
-setup{
-    component button{
+setup {
+    component button {
         port: 14; 
         protocol: digital; 
         interval: 1000; 
@@ -13,16 +12,16 @@ setup{
     }
 
     // Example of light sensor: https://esp32io.com/tutorials/esp32-light-sensor
-    component lightSensor{
+    component lightSensor {
         port: 16; 
         protocol: analog; 
         interval: 1000; 
         direction: input;
 
-        int lightLevel  = 0;  
+        int lightLevel = 0;  
     }
 
-    component lamp{
+    component lamp {
         port: 17; 
         protocol: analog; 
         interval: 1000; 
@@ -30,19 +29,14 @@ setup{
 
         bool on = false;  
     }
-    
-    
 }
 
-main{
-
+main {
     // If button is on, but light is above 2000, turn off lamp
-    if((button.on == true) && (lightSensor.lightLevel >= 2000)){
-        lamp.on = false; 
-    // If lamp is off, but light is below 1000, turn on lamp
+    if ((button.on == true) && (lightSensor.lightLevel >= 2000)) {
+        lamp.on = false;
+        // If lamp is off, but light is below 1000, turn on lamp
     } else if ((lamp.on != true) || (lightSensor.lightLevel < 1000)){
         lamp.on = !false; 
     }
-
-
 }

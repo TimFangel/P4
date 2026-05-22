@@ -1,10 +1,8 @@
-functions{
-
+functions {
 }
 
-setup{
-
-    component light{
+setup {
+    component light {
         port: 28; 
         protocol: analog; 
         interval: 1000; 
@@ -14,11 +12,10 @@ setup{
     }
 }
 
-main{
+main {
     int x = 9223372036854775807; 
 
-    if (x == 9223372036854775807){
+    if (x == 9223372036854775807) {
         light.on = true; 
     }
-
 }

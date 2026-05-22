@@ -1,10 +1,8 @@
-functions{
-
+functions {
 }
 
-setup{
-
-    component buttonUp{
+setup {
+    component buttonUp {
         port: 13; 
         protocol: digital; 
         interval: 1000; 
@@ -12,7 +10,8 @@ setup{
 
         bool on = false;  
     }
-    component buttonDown{
+
+    component buttonDown {
         port: 14; 
         protocol: digital; 
         interval: 1000; 
@@ -21,7 +20,7 @@ setup{
         bool on = false;  
     }
 
-    component heater{
+    component heater {
         port: 12; 
         protocol: digital; 
         interval: 5000; 
@@ -31,7 +30,7 @@ setup{
         int setting = 0; 
     }
 
-    component light{
+    component light {
         port: 25; 
         protocol: analog; 
         interval: 1000; 
@@ -44,7 +43,7 @@ setup{
         float lightness = 1.0;
     }
 
-    component thermometer{
+    component thermometer {
         port: 26; 
         protocol: analog; 
         interval: 1000; 
@@ -52,28 +51,26 @@ setup{
 
         float temperature = 0.0; 
     }
-    
-    
 }
 
-main{
-
+main {
     // Button is pressed and is not at full setting, turn up 
-    if(buttonUp.on && heater.setting < 5){
+    if (buttonUp.on && heater.setting < 5) {
         heater.setting = heater.setting + 1; 
     } 
+
     // Button is pressed and is not at 0, turn down
-    if(buttonDown.on && heater.setting != 0){
+    if (buttonDown.on && heater.setting != 0) {
         heater.setting = heater.setting - 1; 
     } 
 
-    light.color = 120 - ((setting - 1) * 120/40);
+    light.color = 120 - ((heater.setting - 1) * 120 / 40);
 
     // If heater gets too hot, make lamp blink and turn off the heater
-    if(thermometer.temperature > 30.0){
-        heater.setting = 0; 
-        int counter = 0; 
-        while(counter < 10000){
+    if (thermometer.temperature > 30.0) {
+        heater.setting = 0;
+        int counter = 0;
+        while (counter < 10000) {
             if ((counter % 500) == 0) {
                 lamp.on = true;
             } else {
@@ -81,6 +78,5 @@ main{
             }
             count = count + 1
         }
-    }
-    
+    }  
 }

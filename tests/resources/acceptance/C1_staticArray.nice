@@ -1,12 +1,9 @@
-functions{
-
+functions {
 }
 
-setup{
-
+setup {
 }
 
-main{
-    int arr[] = {1,2,3}; 
-
+main {
+    int arr[] = {1, 2, 3};
 }

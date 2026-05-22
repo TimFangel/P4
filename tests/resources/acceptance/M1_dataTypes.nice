@@ -1,17 +1,16 @@
-functions{
-
+functions {
 }
 
-setup{
-    component light{
+setup {
+    component light {
         port: 2; 
         protocol: analog; 
         interval: 1000; 
         direction: output;
 
         bool on = false; 
-
     }
+
     component button {
         port: 5; 
         protocol: analog; 
@@ -22,6 +21,8 @@ setup{
     }
 }
 
-main{
-    int x = 2; 
+main {
+    int x = 2;
+    float y = 10.5;
+    bool z = true;
 }

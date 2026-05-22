@@ -1,9 +1,8 @@
-functions{
-
+functions {
 }
 
-setup{
-    component light{
+setup {
+    component light {
         port: 28; 
         protocol: analog; 
         interval: 1000; 
@@ -13,13 +12,12 @@ setup{
     }
 }
 
-main{
-    int x = (4+5)*2; 
+main {
+    int x = (4 + 5) * 2; 
 
-    int y = (1+2) * (3+4) / ((5%2) - 2); 
+    int y = (1 + 2) * (3 + 4) / ((5 % 2) - 2); 
 
-    if((y == -21) && (x==28)){
+    if ((y == -21) && (x == 28)) {
         light.on = true; 
     }
-
 }

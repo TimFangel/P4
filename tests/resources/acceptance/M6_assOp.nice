@@ -1,9 +1,8 @@
-functions{
-
+functions {
 }
 
-setup{
-    component light{
+setup {
+    component light {
         port: 28; 
         protocol: analog; 
         interval: 1000; 
@@ -12,7 +11,7 @@ setup{
         bool on = false;
     }
 
-    component button{
+    component button {
         port: 29; 
         protocol: analog; 
         interval: 1000; 
@@ -22,11 +21,10 @@ setup{
     }
 }
 
-main{
-    if(button.on == true){
+main {
+    if (button.on == true) {
         light.on = true;
-    } else{
+    } else {
         light.on = false; 
     }
-
 }
