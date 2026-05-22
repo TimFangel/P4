@@ -27,6 +27,7 @@ public class JumpProcessor {
     }
 
     public String handleReturn() {
+        FunctionProcessor.addReturnVariable(result);
         return "RET";
     }
 }
