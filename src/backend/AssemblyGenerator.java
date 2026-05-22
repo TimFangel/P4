@@ -75,7 +75,7 @@ public class AssemblyGenerator {
                 writer.newLine();
             }
 
-            // TODO: write port literals
+            // TODO: write port literals and handleFinalPortSetup
         }
     }
 

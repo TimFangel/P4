@@ -138,6 +138,12 @@
             </goals>
           </execution>
         </executions>
+        <configuration>
+          <excludes>
+              <exclude>**/exception/**</exclude>
+              <exclude>**/*Exception.class</exclude>
+          </excludes>
+      </configuration>
       </plugin>
     </plugins>
   </build>
