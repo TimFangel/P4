@@ -9,6 +9,14 @@ import backend.InstructionFormatter;
 import backend.util.GPIORegister;
 import exception.ConfigurationException;
 
+/* TODO:
+ * print literals
+ * print final instructions
+ * read/write digital ports
+ * setup analog ports
+ * read/write analog ports
+ */
+
 public class ComponentProcessor {
     private static final HashMap<Integer, DirectionType> PORT_DIRECTIONS = new HashMap<>();
     private static final HashMap<String, String> LITERALS = new HashMap<>();
