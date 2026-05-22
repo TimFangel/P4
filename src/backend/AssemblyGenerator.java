@@ -68,6 +68,8 @@ public class AssemblyGenerator {
 
                 writer.newLine();
             }
+
+            // TODO: write port literals
         }
     }
 

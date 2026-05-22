@@ -58,12 +58,12 @@ public class ComponentProcessor {
 
         // Register value store instructions
         return InstructionFormatter.formatLong("""
-                        MOVI a15 GPIO_ENABLE_REG
-                        MOVI a14 GPIO_ENABLE_VALUE
-                        S32I a15 a14
-                        MOVI a15 GPIO_ENABLE1_REG
-                        MOVI a14 GPIO_ENABLE1_VALUE
-                        S32I a15 a14
+                        MOVI a15, GPIO_ENABLE_REG
+                        MOVI a14, GPIO_ENABLE_VALUE
+                        S32I a15, a14
+                        MOVI a15, GPIO_ENABLE1_REG
+                        MOVI a14, GPIO_ENABLE1_VALUE
+                        S32I a15, a14
                 """, "Enable/disable outputs");
     }
 
@@ -97,7 +97,7 @@ public class ComponentProcessor {
                 MOVI a15, IO_MUX_GPIO%d_REG
                 MOVI a14, IO_MUX_GPIO%<d_VALUE
                 S32I a15, a14
-                """.formatted(result.getName()));
+                """.formatted(Integer.parseInt(result.getName())));
 
         if (gpioFuncXOutSelCfg != 0) {
             // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
@@ -109,7 +109,7 @@ public class ComponentProcessor {
                     MOVI a15, GPIO_FUNC%d_OUT_SEL_CFG_REG
                     MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
                     S32I a15, a14
-                    """.formatted(result.getName()));
+                    """.formatted(Integer.parseInt(result.getName())));
         }
 
         if (direction == DirectionType.OUTPUT) {
@@ -122,7 +122,7 @@ public class ComponentProcessor {
                     MOVI a15, GPIO_PIN%d_REG
                     MOVI a14, GPIO_PINX_VALUE
                     S32I a15, a14
-                    """.formatted(result.getName()));
+                    """.formatted(Integer.parseInt(result.getName())));
         }
 
         return instructions.toString();
@@ -224,7 +224,7 @@ public class ComponentProcessor {
         }
 
         // Calculate address
-        int address = Integer.parseInt(GPIORegister.GPIO_FUNCX_OUT_SEL_CFG.value);
+        int address = Integer.decode(GPIORegister.GPIO_FUNCX_OUT_SEL_CFG.value);
         address += 0x4 * num;
 
         addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_REG".formatted(num), address);
@@ -238,7 +238,7 @@ public class ComponentProcessor {
         }
 
         // Calculate address
-        int address = Integer.parseInt(GPIORegister.GPIO_PINX_REG.value);
+        int address = Integer.decode(GPIORegister.GPIO_PINX_REG.value);
         address += 0x4 * num;
 
         addLiteral("GPIO_PIN%d_REG".formatted(num), address);

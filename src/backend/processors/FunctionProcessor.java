@@ -64,7 +64,7 @@ public class FunctionProcessor {
     }
 
     public static void addReturnVariable(IrValue returnVar) {
-        if (lastFunctionDefinition != null && !FUNCTION_REGISTRY.containsKey(lastFunctionDefinition.getName())) {
+        if (lastFunctionDefinition == null && !FUNCTION_REGISTRY.containsKey(lastFunctionDefinition.getName())) {
             throw new IllegalArgumentException(
                     "Function identifier does not exists: " + lastFunctionDefinition.getName());
         }
