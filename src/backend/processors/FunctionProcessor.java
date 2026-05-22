@@ -27,6 +27,9 @@ public class FunctionProcessor {
         }
         // Get function registry values
         IrValue[] reg = FUNCTION_REGISTRY.get(arg2.getName());
+        if (reg[1] == null) {
+            throw new IllegalStateException("Function '" + arg2.getName() + "' has no registered return value");
+        }
 
         // Create AssignmentProcessors for parameter and return
         AssignmentProcessor parameterAssignmentProcessor = new AssignmentProcessor(arithScratchReg, reg[0], arg1);
@@ -64,13 +67,17 @@ public class FunctionProcessor {
     }
 
     public static void addReturnVariable(IrValue returnVar) {
-        if (lastFunctionDefinition == null && !FUNCTION_REGISTRY.containsKey(lastFunctionDefinition.getName())) {
-            throw new IllegalArgumentException(
-                    "Function identifier does not exists: " + lastFunctionDefinition.getName());
+        if (lastFunctionDefinition == null) {
+            throw new IllegalArgumentException("No function definition is active when registering a return value");
+        }
+
+        String functionName = lastFunctionDefinition.getName();
+        if (!FUNCTION_REGISTRY.containsKey(functionName)) {
+            throw new IllegalArgumentException("Function identifier does not exist: " + functionName);
         }
 
         // Add return to registry
-        FUNCTION_REGISTRY.get(lastFunctionDefinition.getName())[1] = returnVar;
+        FUNCTION_REGISTRY.get(functionName)[1] = returnVar;
     }
 
     private static void setLastFunctionDefinition(IrValue function) {

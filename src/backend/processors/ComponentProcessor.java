@@ -73,6 +73,10 @@ public class ComponentProcessor {
         int ioMuxXRegValue;
         int gpioFuncXOutSelCfg;
 
+        // Add port for final setup
+        PORT_DIRECTIONS.put(Integer.parseInt(result.getName()), direction);
+
+        // Set values based on direction
         switch (direction) {
             case INPUT:
                 ioMuxXRegValue = ioMuxXRegValueCalculator(DirectionType.INPUT);
@@ -89,8 +93,8 @@ public class ComponentProcessor {
         }
 
         // IO_MUX_GPIOx_REG literals (IO MUX)
-        addLiteral("IO_MUX_GPIO%d_REG".formatted(result.getName()));
-        addLiteral("IO_MUX_GPIO%d_VALUE".formatted(result.getName()), ioMuxXRegValue);
+        addLiteral("IO_MUX_GPIO%s_REG".formatted(result.getName()));
+        addLiteral("IO_MUX_GPIO%s_VALUE".formatted(result.getName()), ioMuxXRegValue);
 
         // Set IO MUX to peripheral port
         instructions.append("""
@@ -102,7 +106,7 @@ public class ComponentProcessor {
         if (gpioFuncXOutSelCfg != 0) {
             // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
             addGpioFuncxOutSelReg(result.getName());
-            addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
+            addLiteral("GPIO_FUNC%s_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
 
             // Set GPIO matrix entry to direct output and therefore no queue
             instructions.append("""
