@@ -38,7 +38,9 @@ class IrAssemblyTest {
     private static final String MAIN_DIR = "";
 
     // List of sets of IR instructions to translate to Assembly.
-    List<String> instructionSetsToTest = List.of("emptyProgram");
+    List<String> instructionSetsToTest = List.of("emptyProgram", "basicArithmeticInstructions", "ifElseStatements",
+            "functionCalls",
+            "whileStatement");
 
     @TestFactory
     Stream<DynamicTest> main() {
@@ -72,6 +74,7 @@ class IrAssemblyTest {
 
         // Generate Assembly.
         AssemblyGenerator ag = new AssemblyGenerator();
+        AssemblyGenerator.setNextLabelNumber(0);
         ag.run(ra.getCfg(), OUTPUT_DIR, MAIN_DIR, fileName);
 
         BufferedReader br;

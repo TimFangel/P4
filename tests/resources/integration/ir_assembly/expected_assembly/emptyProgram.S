@@ -48,7 +48,7 @@ MOVI       a2,   2       # Enable float coprocessor
 WSR        a2, CPENABLE  
 RSYNC                    
 
-.Lloop:                  # Lloop:
+.MAIN:                   # MAIN:
 
 #Main0 watchdog timer feeding
 MOVI      a15,         MWDT0_PROTECT       # DISABLE write protection
@@ -61,5 +61,5 @@ MOVI      a15,         MWDT0_PROTECT       # ENABLE write protection
 MOVI      a14,                     0       
 S32I      a15,                   a14       
 
-J         .Lloop         # GOTO Lloop
+J         .MAIN          # GOTO MAIN
 
