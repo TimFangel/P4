@@ -3,6 +3,8 @@ name: Java CI with Maven
 on:
     push:
         branches: ["**"]
+    pull_request:
+        branches: ["**"]
     workflow_dispatch: # Rerun button in GitHub UI with seed input
         inputs:
             manual_seed:
