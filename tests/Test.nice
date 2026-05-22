@@ -2,19 +2,13 @@ functions {
 }
 
 setup {
+ int a = 1000;
 }
 
 main {
-    int a = 0;
-    while (a < 10) {
-        float b = 10.0;
-        while (b > 0.0) {
-            if (1.0 == 1.0) {
-                int c = 2;
-            }
-            b = b - 1.0;
-        }
-        a = a + 1;
+    while (a > 100) {
+        a = a - 2;
     }
 
+    a = 1000;
 }

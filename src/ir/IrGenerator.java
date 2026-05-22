@@ -337,7 +337,6 @@ public class IrGenerator {
                             "Type mismatch! Expr: " + expr.getType() + " Result: " + temp.getType());
                 }
 
-                System.out.println("hej");
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, temp));
             } catch (Exception e) {
                 e.printStackTrace();
