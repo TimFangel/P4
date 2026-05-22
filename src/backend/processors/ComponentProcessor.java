@@ -68,6 +68,7 @@ public class ComponentProcessor {
     }
 
     public String handlePortSetup() {
+        StringBuilder instructions = new StringBuilder();
         DirectionType direction = DirectionType.valueOf(arg2.getName());
         int ioMuxXRegValue;
         int gpioFuncXOutSelCfg;
@@ -91,20 +92,40 @@ public class ComponentProcessor {
         addLiteral("IO_MUX_GPIO%d_REG".formatted(result.getName()));
         addLiteral("IO_MUX_GPIO%d_VALUE".formatted(result.getName()), ioMuxXRegValue);
 
-        // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
+        // Set IO MUX to peripheral port
+        instructions.append("""
+                MOVI a15, IO_MUX_GPIO%d_REG
+                MOVI a14, IO_MUX_GPIO%<d_VALUE
+                S32I a15, a14
+                """.formatted(result.getName()));
+
         if (gpioFuncXOutSelCfg != 0) {
+            // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
             addGpioFuncxOutSelReg(result.getName());
             addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
+
+            // Set GPIO matrix entry to direct output and therefore no queue
+            instructions.append("""
+                    MOVI a15, GPIO_FUNC%d_OUT_SEL_CFG_REG
+                    MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
+                    S32I a15, a14
+                    """.formatted(result.getName()));
         }
 
-        // GPIO_PINx_PAD_DRIVER (default push/pull)
         if (direction == DirectionType.OUTPUT) {
+            // GPIO_PINx_PAD_DRIVER (default push/pull)
             addGpioPinxReg(result.getName());
             addLiteral("GPIO_PINX_VALUE");
+
+            // Set driver to default configuration
+            instructions.append("""
+                    MOVI a15, GPIO_PIN%d_REG
+                    MOVI a14, GPIO_PINX_VALUE
+                    S32I a15, a14
+                    """.formatted(result.getName()));
         }
 
-        // TODO: # PORT_SETUP DIGITAL INPUT 2
-        return "PORT_SETUP " + arg1.getName() + " " + arg2.getName() + " " + result.getName();
+        return instructions.toString();
     }
 
     public String handlePolling() {
@@ -188,7 +209,7 @@ public class ComponentProcessor {
      * @param hex  hexadecimal as string for its value
      */
     private static void addLiteral(String name, String hex) {
-        if (LITERALS.containsKey(name)) {
+        if (LITERALS.containsKey(name) && LITERALS.get(name).compareTo(hex) != 0) {
             throw new ConfigurationException("Multiple definition of literal: " + name);
         }
 
