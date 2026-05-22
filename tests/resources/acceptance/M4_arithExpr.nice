@@ -43,6 +43,15 @@ setup{
         float saturation = 50.0; 
         float lightness = 1.0;
     }
+
+    component thermometer{
+        port: 26; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        float temperature = 0.0; 
+    }
     
     
 }
@@ -58,10 +67,20 @@ main{
         heater.setting = heater.setting - 1; 
     } 
 
-    // division , multiplication, modulo, 
-    light.color = 120 - ((setting - 1) * 30);
+    light.color = 120 - ((setting - 1) * 120/40);
 
-
+    // If heater gets too hot, make lamp blink and turn off the heater
+    if(thermometer.temperature > 30.0){
+        heater.setting = 0; 
+        int counter = 0; 
+        while(counter < 10000){
+            if ((counter % 500) == 0) {
+                lamp.on = true;
+            } else {
+                lamp.on = false;
+            }
+            count = count + 1
+        }
+    }
     
-
 }
