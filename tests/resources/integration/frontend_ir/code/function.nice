@@ -1,0 +1,41 @@
+functions {
+    int func bomba(int n) {
+        return n * 17 / 4 + 3;
+    }
+
+    float func bombu(float h) {
+        return h * 3.0 / 2.3;
+    }
+
+    bool func bombe(int k) {    
+        return k > (2 * 2);
+    }
+
+}
+
+setup {
+    int a = 5;
+    
+}
+
+main {
+
+    a = bomba(a);
+
+    float hg = 2.7;
+
+    float ik = bombu(hg);
+
+    bool hihi = bombe(a);
+
+    while (hihi) {
+        if (a > 37) { 
+            a = a - 22;
+        } else {
+            a = a - 1;
+        }
+
+        hihi = bombe(a);
+    }
+
+}

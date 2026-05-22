@@ -1,0 +1,25 @@
+--- FUNCTIONS ---
+
+--- SETUP ---
+
+--- MAIN ---
+MAIN:
+t0 := 5
+t1 := 7.7
+t2 := 7
+t3 := (FLOAT_TO_INT) t1
+t4 := t2 + t3
+t0 := t4
+t5 := (INT_TO_FLOAT) t0
+t6 := 3.8
+t7 := t5 + t6
+t1 := t7
+t8 := 28.7
+t10 := t1 - t8
+t11 := (FLOAT_TO_INT) t10
+t9 := t11
+t12 := t0 * t9
+t13 := (INT_TO_FLOAT) t12
+t8 := t13
+FEED_WD t14
+GOTO MAIN

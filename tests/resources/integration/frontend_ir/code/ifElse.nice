@@ -1,0 +1,45 @@
+functions {
+
+}
+
+setup {
+   
+}
+
+main {
+    int a = 5;
+    
+    if (a < 2) {
+        a = 2;
+        if (2 < 3) {
+            a = 89;
+        } else if (a != 2) {
+            a = 2;
+        } else {
+            a = 7;
+        }
+    } else if (a > 2) {
+        a = 3;
+        if (a == 3) {
+            a = 7;
+            if (8 == 0) {
+                a = 0;
+            } else {
+                a = 39;    
+            }
+        } else if (9.2 < 11.1) {
+            a = 333;
+        } else {
+            a = 87;
+        }
+    } else if (a == 2) {
+        a = 99;
+    } else {
+        a = 45678;
+        if (a < 40) { 
+            a = 40 * 2;
+        } else {
+            a = 40 / 2;
+        }
+    }
+}

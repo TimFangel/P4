@@ -1,0 +1,34 @@
+--- FUNCTIONS ---
+
+--- SETUP ---
+
+--- MAIN ---
+MAIN:
+t0 := 0
+L0:
+t1 := 10
+t2 := t0 < t1
+IF_FALSE t2 GOTO L1
+t3 := 10.0
+L2:
+t4 := 0.0
+t5 := t3 > t4
+IF_FALSE t5 GOTO L3
+t6 := 1.0
+t7 := 1.0
+t8 := t6 == t7
+IF_FALSE t8 GOTO L4
+t9 := 2
+L4:
+t10 := 1.0
+t11 := t3 - t10
+t3 := t11
+GOTO L2
+L3:
+t12 := 1
+t13 := t0 + t12
+t0 := t13
+GOTO L0
+L1:
+FEED_WD t14
+GOTO MAIN
