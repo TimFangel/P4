@@ -1,4 +1,7 @@
 functions {
+    int func a(int b) {
+        return b;
+    }
 }
 
 setup {

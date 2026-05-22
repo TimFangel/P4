@@ -48,7 +48,7 @@ public class SemanticAnalyzer {
 
         allowedPorts.put(12, EnumSet.of(DirectionType.OUTPUT));
 
-        Set<Integer> unavailablePorts = Set.of(20, 24, 28, 29, 30, 31);
+        Set<Integer> unavailablePorts = Set.of(16, 17, 20, 24, 28, 29, 30, 31);
 
         for (int i = 13; i <= 33; i++) {
             if (unavailablePorts.contains(i)) {

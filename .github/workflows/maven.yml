@@ -3,6 +3,8 @@ name: Java CI with Maven
 on:
     push:
         branches: ["**"]
+    pull_request:
+        branches: ["**"]
     workflow_dispatch: # Rerun button in GitHub UI with seed input
         inputs:
             manual_seed:
@@ -94,6 +96,9 @@ jobs:
     maven-tests:
         runs-on: ubuntu-latest
         needs: generate # Only requires helping files
+        permissions:
+            pull-requests: write # For coverage message
+            contents: read
         steps:
             - uses: actions/checkout@v4
 
@@ -111,8 +116,41 @@ jobs:
                   cache: maven
 
             - name: Run Unit Tests
-              # Runs standard tests
-              run: mvn test -Dtest.seed=${{ needs.generate.outputs.test_seed }}
+              id: unit_tests # Assign an ID to check the outcome later
+              continue-on-error: true # Allows the workflow to continue even if a test fails
+              run: mvn verify -Dtest.seed=${{ needs.generate.outputs.test_seed }}
+
+            - name: Generate JaCoCo Report
+              # If tests fail, 'mvn verify' stops before creating the XML report.
+              # This step forces Maven to generate the report from the executed tests.
+              if: always()
+              run: mvn jacoco:report
+
+            - name: Add Coverage PR Comment
+              uses: madrapps/jacoco-report@v1.6.1
+              # Added `always()` so the comment is generated regardless of test failures
+              if: always() && github.event_name == 'pull_request' && hashFiles('target/site/jacoco/jacoco.xml') != ''
+              with:
+                  paths: ${{ github.workspace }}/target/site/jacoco/jacoco.xml
+                  token: ${{ secrets.GITHUB_TOKEN }}
+                  min-coverage-overall: 80
+                  min-coverage-changed-files: 80
+                  title: "Test Coverage Report"
+
+            - name: Upload JaCoCo HTML Report
+              uses: actions/upload-artifact@v4
+              if: always() && hashFiles('target/site/jacoco/**') != ''
+              with:
+                  name: jacoco-html-report
+                  path: target/site/jacoco/
+
+            - name: Check for Test Failures
+              # Because we used 'continue-on-error', GitHub assumes the job succeeded.
+              # This step checks if the tests actually failed and forcefully fails the workflow if they did.
+              if: always() && steps.unit_tests.outcome != 'success'
+              run: |
+                  echo "One or more tests failed!"
+                  exit 1
 
     # JOB 4: End-to-End Tests
     e2e-tests:
