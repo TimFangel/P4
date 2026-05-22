@@ -10,8 +10,10 @@ import java.nio.file.Paths;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
+import lombok.Setter;
 
 public class AssemblyGenerator {
+    @Setter
     static int nextLabelNumber = 0;
 
     /**

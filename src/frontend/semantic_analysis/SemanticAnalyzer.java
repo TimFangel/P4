@@ -536,7 +536,7 @@ public class SemanticAnalyzer {
 
                 // No return, continue to following checks.
 
-            case ADD, SUB, MUL, MOD:
+            case ADD, SUB, MUL:
                 if (leftType != rightType) {
                     throw new NonMatchingTypeException(
                             "[" + binaryExpr.getLineNumber() + "] Type mismatch: " + leftType + " and " + rightType);
@@ -546,6 +546,21 @@ public class SemanticAnalyzer {
                     throw new NonMatchingTypeException(
                             "[" + binaryExpr.getLineNumber() + "] Arithmetic operation on non-number: " + leftType);
                 }
+
+                return leftType;
+
+            case MOD:
+                if (leftType != rightType) {
+                    throw new NonMatchingTypeException(
+                            "[" + binaryExpr.getLineNumber() + "] Type mismatch: " + leftType + " and " + rightType);
+                }
+
+                if (leftType != Type.INT_T) {
+                    throw new NonMatchingTypeException(
+                            "[" + binaryExpr.getLineNumber()
+                                    + "] Modulo operations can only be performed on integers, got: " + leftType);
+                }
+
                 return leftType;
 
             default:

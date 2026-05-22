@@ -337,7 +337,6 @@ public class IrGenerator {
                             "Type mismatch! Expr: " + expr.getType() + " Result: " + temp.getType());
                 }
 
-                System.out.println("hej");
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, temp));
             } catch (Exception e) {
                 e.printStackTrace();
@@ -523,7 +522,7 @@ public class IrGenerator {
         createIR(new IrInstruction(IrOperator.SEPARATOR, null, null, null));
 
         // make loop label at start of main.
-        String mainStart = "Lloop";
+        String mainStart = "MAIN";
         createIR(new IrInstruction(IrOperator.LABEL, null, null, new IrValue(mainStart, Type.LABEL)));
 
         // Generate main

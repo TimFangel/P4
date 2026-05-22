@@ -5,26 +5,13 @@ functions {
 }
 
 setup {
-    component c {
-        port: 2;
-        protocol: digital;
-        interval: 1000;
-        direction: input;
-
-        int a = 67;
-    }
+ int a = 1000;
 }
 
 main {
-    int d = a(2);
-
-    bool p = true;
-    if (p) {
-        p = false;
+    while (a > 100) {
+        a = a - 2;
     }
 
-    float fih = 2.2;
-    float guh = -200.0;
-
-int q = 1 + 2;
+    a = 1000;
 }

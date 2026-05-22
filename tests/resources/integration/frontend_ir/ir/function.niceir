@@ -1,0 +1,59 @@
+--- FUNCTIONS ---
+func bomba:
+param t0
+t1 := 17
+t2 := t0 * t1
+t3 := 4
+t4 := t2 / t3
+t5 := 3
+t6 := t4 + t5
+RET t6
+
+func bombu:
+param t7
+t8 := 3.0
+t9 := t7 * t8
+t10 := 2.3
+t11 := t9 / t10
+RET t11
+
+func bombe:
+param t12
+t13 := 2
+t14 := 2
+t15 := t13 * t14
+t16 := t12 > t15
+RET t16
+
+--- SETUP ---
+t17 := 5
+
+--- MAIN ---
+MAIN:
+t18 := CALL bomba, t17
+t17 := t18
+t19 := 2.7
+t21 := CALL bombu, t19
+t20 := t21
+t23 := CALL bombe, t17
+t22 := t23
+L0:
+IF_FALSE t22 GOTO L1
+t24 := 37
+t25 := t17 > t24
+IF_FALSE t25 GOTO L2
+t26 := 22
+t27 := t17 - t26
+t17 := t27
+GOTO L3
+L2:
+t28 := 1
+t29 := t17 - t28
+t17 := t29
+L3:
+t30 := CALL bombe, t17
+t22 := t30
+GOTO L0
+L1:
+FEED_WD t31
+GOTO MAIN
