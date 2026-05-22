@@ -20,7 +20,7 @@ import ir.util.IrOperator;
 public class RegisterAllocatorTest {
 
     @Test
-    public void getTemporariesTest() throws IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+    public void getTemporariesPopulatesListOfTempsTest() throws IllegalAccessException, InvocationTargetException, NoSuchMethodException {
 
         // Create IR
         IrValue arg1 = new IrValue("5",Type.INT_T);
@@ -38,7 +38,7 @@ public class RegisterAllocatorTest {
         List<BasicBlock> blocks = new ArrayList<>();
         blocks.add(bb);
 
-        // Create interference (Should be ok being empty, since we have no inteference)
+        // Create interference (Should be ok being empty, since we have no interference)
         HashMap<String, Set<String>> interference = new HashMap<>();
 
         // Create CFG
@@ -65,7 +65,7 @@ public class RegisterAllocatorTest {
     }
 
     @Test
-    public void allocateRegistersTest() throws NoSuchMethodException, IllegalAccessException, InvocationTargetException{
+    public void allocateRegistersReturnsCorrectAllocateListTest() throws NoSuchMethodException, IllegalAccessException, InvocationTargetException{
         
         // Create IR
         IrValue arg1 = new IrValue("5",Type.INT_T);
@@ -83,7 +83,7 @@ public class RegisterAllocatorTest {
         List<BasicBlock> blocks = new ArrayList<>();
         blocks.add(bb);
 
-        // Create interference (Should be ok being empty, since we have no inteference)
+        // Create interference (Should be ok being empty, since we have no interference)
         HashMap<String, Set<String>> interference = new HashMap<>();
 
         // Create CFG
@@ -93,12 +93,12 @@ public class RegisterAllocatorTest {
         // Create registerAllocator
         RegisterAllocator ra = new RegisterAllocator(interference,cfg);
 
-        // Invocation for getTemps
+        // Invocation 
         Method GetTemps = ra.getClass().getDeclaredMethod("getTemporaries");
         GetTemps.setAccessible(true);
         GetTemps.invoke(ra);
 
-        // Invocation for getRegsAndTemps
+        // Invocation 
         Method GetRegsAndTemps = ra.getClass().getDeclaredMethod("allocateRegisters");
         GetRegsAndTemps.setAccessible(true);
         
@@ -113,7 +113,7 @@ public class RegisterAllocatorTest {
     }
 
     @Test
-    public void updateCfgTest() throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
+    public void updateCfgUpdatesNameOfInstructionResultTest() throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
 
         /* ----- Get temps ----------------------------------------------------------------- */
         // Create IR
@@ -132,7 +132,7 @@ public class RegisterAllocatorTest {
         List<BasicBlock> blocks = new ArrayList<>();
         blocks.add(bb);
 
-        // Create interference (Should be ok being empty, since we have no inteference)
+        // Create interference (Should be ok being empty, since we have no interference)
         HashMap<String, Set<String>> interference = new HashMap<>();
 
         // Create CFG
@@ -150,7 +150,7 @@ public class RegisterAllocatorTest {
         /* ----- Get temps ------------------------------------------------------------------ */
 
         /* ----- Get RegsAndTemps ----------------------------------------------------------- */
-        // Invocation for getRegsAndTemps
+        // Invocation 
         Method GetRegsAndTemps = ra.getClass().getDeclaredMethod("allocateRegisters");
         GetRegsAndTemps.setAccessible(true);
         
@@ -159,7 +159,7 @@ public class RegisterAllocatorTest {
         /* ----- Get RegsAndTemps ----------------------------------------------------------- */
         
         /* ----- Updated CFG ----------------------------------------------------------------- */
-        // Invocation of updateCFG
+        // Invocation 
         Method updateCFG = ra.getClass().getDeclaredMethod("updateCfg",Map.class);
         updateCFG.setAccessible(true);
         updateCFG.invoke(ra, allocatedRegisters);
