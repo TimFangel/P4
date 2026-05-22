@@ -14,9 +14,9 @@ public class IrCodeExamples {
 
     public IrCodeExamples() {
         emptyProgram.add(new IrInstruction(IrOperator.SEPARATOR, null, null, null));
-        emptyProgram.add(new IrInstruction(IrOperator.LABEL, null, null, new IrValue("Lloop", Type.LABEL)));
+        emptyProgram.add(new IrInstruction(IrOperator.LABEL, null, null, new IrValue("MAIN", Type.LABEL)));
         emptyProgram.add(new IrInstruction(IrOperator.FEED_WD, null, null, new IrValue("t0", Type.INT_T)));
-        emptyProgram.add(new IrInstruction(IrOperator.GOTO, null, null, new IrValue("Lloop", Type.LABEL)));
+        emptyProgram.add(new IrInstruction(IrOperator.GOTO, null, null, new IrValue("MAIN", Type.LABEL)));
     }
 
     public List<IrInstructionInterface> getIrInstructionSet(String instructionSetName) {
