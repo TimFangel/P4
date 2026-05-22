@@ -33,13 +33,13 @@ public class IrPrinter {
      */
     public void printIR(String outputFolder, String mainFolder, String filename) throws IOException {
         // Create path for file
-        Path path = Paths.get(outputFolder, mainFolder, filename + ".NICEIR");
+        Path path = Paths.get(outputFolder, mainFolder, filename + ".niceir");
 
         if (path.getParent() != null) {
             Files.createDirectories(path.getParent());
         }
 
-        // create the BufferedWriter, which writes to filename.NICEIR.
+        // create the BufferedWriter, which writes to filename.niceir.
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             List<IrInstructionInterface> code = ir.getCode();
             int i = 0;
@@ -52,6 +52,10 @@ public class IrPrinter {
                 IrInstructionInterface current = code.get(i);
                 // stop once SEPARATOR between functions and setup is met.
                 if (current instanceof IrInstruction instr && instr.getOperator() == IrOperator.SEPARATOR) {
+                    // make newline between functions and setup if no functions.
+                    if (i == 0) {
+                        writer.newLine();
+                    }
                     i++;
                     break;
                 }
@@ -68,13 +72,11 @@ public class IrPrinter {
                         writer.newLine();
                     }
                     writer.newLine(); // space between functions
-                    writer.newLine();
                 }
 
                 i++;
             }
 
-            writer.newLine();
             writer.write("--- SETUP ---");
             writer.newLine();
 

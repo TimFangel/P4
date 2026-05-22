@@ -1,0 +1,39 @@
+functions {
+}
+
+setup {
+    component x {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: input;
+
+        float a = 2.7;
+    }
+
+    component y {
+        port: 18;
+        protocol: analog;
+        interval: 2000;
+        direction: output;
+
+        int u = 34;
+    }
+
+    bool False = true;
+}
+
+main {
+    if (False) { 
+        y.u = 67;
+    } else {
+        x.a = 8.9;
+    }
+
+    int gh = 2;
+
+    while (gh > 0) {
+        int lask = 2 + 2;
+        gh = gh - 1;
+    }
+}

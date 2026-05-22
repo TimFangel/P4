@@ -523,7 +523,7 @@ public class IrGenerator {
         createIR(new IrInstruction(IrOperator.SEPARATOR, null, null, null));
 
         // make loop label at start of main.
-        String mainStart = "Lloop";
+        String mainStart = "MAIN";
         createIR(new IrInstruction(IrOperator.LABEL, null, null, new IrValue(mainStart, Type.LABEL)));
 
         // Generate main

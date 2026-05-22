@@ -1,0 +1,22 @@
+functions {
+    // very important functions
+    int func syu(int n) {
+        return n;
+    }
+}
+
+setup {
+    int a = 5;
+    
+}
+
+main {
+    // important calculation
+    a = syu(a);
+
+    // revolutionary math.
+    if (a < 27) {
+        int b = syu(67);
+    }
+
+}
