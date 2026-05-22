@@ -68,10 +68,11 @@ public class ComponentProcessor {
     }
 
     public String handlePortSetup() {
+        DirectionType direction = DirectionType.valueOf(arg2.getName());
         int ioMuxXRegValue;
         int gpioFuncXOutSelCfg;
 
-        switch (DirectionType.valueOf(arg2.getName())) {
+        switch (direction) {
             case INPUT:
                 ioMuxXRegValue = ioMuxXRegValueCalculator(DirectionType.INPUT);
                 gpioFuncXOutSelCfg = 0;
@@ -79,7 +80,7 @@ public class ComponentProcessor {
 
             case OUTPUT:
                 ioMuxXRegValue = ioMuxXRegValueCalculator(DirectionType.OUTPUT);
-                gpioFuncXOutSelCfg = 0x100; // GPIO_OUT_DATA bit x
+                gpioFuncXOutSelCfg = 0x100; // GPIO_OUT_DATA bit x (direct output without queue)
                 break;
 
             default:
@@ -90,13 +91,17 @@ public class ComponentProcessor {
         addLiteral("IO_MUX_GPIO%d_REG".formatted(result.getName()));
         addLiteral("IO_MUX_GPIO%d_VALUE".formatted(result.getName()), ioMuxXRegValue);
 
-        // GPIO_FUNCx_OUT_SEL literals (GPIO matrix)
+        // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
         if (gpioFuncXOutSelCfg != 0) {
-            addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_REG".formatted(result.getName()));
+            addGpioFuncxOutSelReg(result.getName());
             addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
         }
 
-        // TODO: lookup GPIO_PINx_PAD_DRIVER
+        // GPIO_PINx_PAD_DRIVER (default push/pull)
+        if (direction == DirectionType.OUTPUT) {
+            addGpioPinxReg(result.getName());
+            addLiteral("GPIO_PINX_VALUE");
+        }
 
         // TODO: # PORT_SETUP DIGITAL INPUT 2
         return "PORT_SETUP " + arg1.getName() + " " + arg2.getName() + " " + result.getName();
@@ -188,5 +193,33 @@ public class ComponentProcessor {
         }
 
         LITERALS.put(name, hex);
+    }
+
+    private static void addGpioFuncxOutSelReg(String numStr) {
+        int num = Integer.parseInt(numStr);
+
+        if (num < 0 || num > 33 || num == 20 || num == 24 || num == 28 || num == 29 || num == 30 || num == 31) {
+            throw new ConfigurationException("Register out of bounds: " + num);
+        }
+
+        // Calculate address
+        int address = Integer.parseInt(GPIORegister.GPIO_FUNCX_OUT_SEL_CFG.value);
+        address += 0x4 * num;
+
+        addLiteral("GPIO_FUNC%d_OUT_SEL_CFG_REG".formatted(num), address);
+    }
+
+    private static void addGpioPinxReg(String numStr) {
+        int num = Integer.parseInt(numStr);
+
+        if (num < 0 || num > 39 || num == 20 || num == 24 || num == 28 || num == 29 || num == 30 || num == 31) {
+            throw new ConfigurationException("Register out of bounds: " + num);
+        }
+
+        // Calculate address
+        int address = Integer.parseInt(GPIORegister.GPIO_PINX_REG.value);
+        address += 0x4 * num;
+
+        addLiteral("GPIO_PIN%d_REG".formatted(num), address);
     }
 }

@@ -31,9 +31,16 @@ public enum GPIORegister {
     IO_MUX_GPIO21_REG("0x3FF4907C"),
     IO_MUX_GPIO22_REG("0x3FF49080"),
     // Not Included: (1, 3) IO_MUX_U0RXD_REG, IO_MUX_U0TXD_REG
-    IO_MUX_GPIO23_REG("0x3FF4908C");
+    IO_MUX_GPIO23_REG("0x3FF4908C"),
 
-    // TODO: add GPIO_FUNCx_OUT_SEL
+    // GPIO_FUNCx_OUT_SEL base register
+    GPIO_FUNCX_OUT_SEL_CFG("0x3FF44130"),
+
+    // GPIO_PINx_REG base register
+    GPIO_PINX_REG("0x3FF44088"),
+
+    // PIO_PINx_REG default value with pull/push as driver
+    GPIO_PINX_VALUE("0x00000000");
 
     public final String value;
 
