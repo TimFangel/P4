@@ -1,0 +1,20 @@
+--- FUNCTIONS ---
+func syu:
+param t0
+RET t0
+
+--- SETUP ---
+t1 := 5
+
+--- MAIN ---
+MAIN:
+t2 := CALL syu, t1
+t1 := t2
+t3 := 27
+t4 := t1 < t3
+IF_FALSE t4 GOTO L0
+t6 := CALL syu, 67
+t5 := t6
+L0:
+FEED_WD t7
+GOTO MAIN

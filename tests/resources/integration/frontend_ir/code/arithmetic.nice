@@ -1,0 +1,14 @@
+functions {
+    int func syu(int n) {
+        return n * 3 + 27 - 4 / 2 * (3 * 3 * 3) % 2;
+    }
+}
+
+setup {
+    int a = syu(2);
+    
+}
+
+main {
+    int b = -a;
+}
