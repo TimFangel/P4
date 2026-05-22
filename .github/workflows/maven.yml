@@ -96,6 +96,9 @@ jobs:
     maven-tests:
         runs-on: ubuntu-latest
         needs: generate # Only requires helping files
+        permissions:
+            pull-requests: write # For coverage message
+            contents: read
         steps:
             - uses: actions/checkout@v4
 
