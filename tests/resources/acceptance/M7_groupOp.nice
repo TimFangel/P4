@@ -1,0 +1,25 @@
+functions{
+
+}
+
+setup{
+    component light{
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
+}
+
+main{
+    int x = (4+5)*2; 
+
+    int y = (1+2) * (3+4) / ((5%2) - 2); 
+
+    if((y == -21) && (x==28)){
+        light.on = true; 
+    }
+
+}

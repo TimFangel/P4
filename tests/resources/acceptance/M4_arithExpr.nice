@@ -59,11 +59,11 @@ setup{
 main{
 
     // Button is pressed and is not at full setting, turn up 
-    if(buttonUp && heater.setting < 5){
+    if(buttonUp.on && heater.setting < 5){
         heater.setting = heater.setting + 1; 
     } 
     // Button is pressed and is not at 0, turn down
-    if(buttonDown && heater.setting != 0){
+    if(buttonDown.on && heater.setting != 0){
         heater.setting = heater.setting - 1; 
     } 
 

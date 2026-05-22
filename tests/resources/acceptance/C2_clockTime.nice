@@ -1,0 +1,22 @@
+functions{
+
+}
+
+setup{
+
+    component light{
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
+}
+
+main{
+    time now = time.now();
+    if(now = time.now()){
+        light.on = true; 
+    }
+}

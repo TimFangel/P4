@@ -1,0 +1,28 @@
+functions{
+
+}
+
+setup{
+
+    component light{
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
+}
+
+main{
+    int x = (int) 5.4; 
+    float y = (float) 10 / float(4); 
+
+    bool a = x == 5; 
+    bool b = y == 2.5; 
+
+    if(a && b){
+        light.on = true; 
+    }  
+
+}

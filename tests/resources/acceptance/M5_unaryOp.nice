@@ -23,8 +23,6 @@ setup{
         float temperature = 0.0; 
     }
 
-
-    
 }
 
 main{

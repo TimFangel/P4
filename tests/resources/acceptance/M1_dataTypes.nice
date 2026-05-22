@@ -5,20 +5,20 @@ functions{
 setup{
     component light{
         port: 2; 
-        protocol: digital; 
+        protocol: analog; 
         interval: 1000; 
         direction: output;
 
-        bool turnedOnStatus = true; 
+        bool on = false; 
 
     }
-    component accelerometer {
+    component button {
         port: 5; 
         protocol: analog; 
-        interval: 10000; 
+        interval: 1000; 
         direction: input;
 
-        float speed = 0.0; 
+        bool on = false;
     }
 }
 

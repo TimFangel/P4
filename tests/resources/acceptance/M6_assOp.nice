@@ -3,9 +3,30 @@ functions{
 }
 
 setup{
+    component light{
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
 
+        bool on = false;
+    }
+
+    component button{
+        port: 29; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: input;
+
+        bool on = false; 
+    }
 }
 
 main{
+    if(button.on == true){
+        light.on = true;
+    } else{
+        light.on = false; 
+    }
 
 }

@@ -19,7 +19,7 @@ setup{
         interval: 1000; 
         direction: input;
 
-        int lightLevel  = 0.0;  
+        int lightLevel  = 0;  
     }
 
     component lamp{
