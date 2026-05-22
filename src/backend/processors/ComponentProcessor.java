@@ -7,7 +7,7 @@ import java.util.HashMap;
 
 import backend.InstructionFormatter;
 import backend.util.GPIORegister;
-import backend.util.WatchdogRegister;
+// import backend.util.WatchdogRegister;
 import exception.ConfigurationException;
 
 public class ComponentProcessor {
