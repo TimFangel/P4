@@ -1,21 +1,20 @@
 functions {
-
 }
 
 setup {
-   
 }
 
 main {
-    int a = 5;
-    float b = 7.7;
+    int a = 0;
+    while (a < 10) {
+        float b = 10.0;
+        while (b > 0.0) {
+            if (1.0 == 1.0) {
+                int c = 2;
+            }
+            b = b - 1.0;
+        }
+        a = a + 1;
+    }
 
-    a = 7 + (int) b;
-    b = (float) a + 3.8;
-
-    float c = 28.7;
-
-    int d = (int) (b - c);
-
-    c = (float) (a * d);
 }
