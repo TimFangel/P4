@@ -7,7 +7,6 @@ import java.util.HashMap;
 
 import backend.InstructionFormatter;
 import backend.util.GPIORegister;
-// import backend.util.WatchdogRegister;
 import exception.ConfigurationException;
 
 public class ComponentProcessor {
@@ -23,6 +22,11 @@ public class ComponentProcessor {
         this.arg1 = arg1;
         this.arg2 = arg2;
         this.operator = operator;
+    }
+
+    public static void reset() {
+        PORT_DIRECTIONS.clear();
+        LITERALS.clear();
     }
 
     /**

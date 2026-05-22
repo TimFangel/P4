@@ -7,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import backend.processors.ComponentProcessor;
+import backend.processors.FunctionProcessor;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
@@ -32,6 +34,10 @@ public class AssemblyGenerator {
      * @throws IOException
      */
     public void run(ControlFlowGraph cfg, String outputFolder, String mainFolder, String filename) throws IOException {
+        // Reset static class fields
+        FunctionProcessor.reset();
+        ComponentProcessor.reset();
+
         // Create path for file
         Path path = Paths.get(outputFolder, mainFolder, filename + ".S");
 
