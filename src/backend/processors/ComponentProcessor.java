@@ -186,7 +186,6 @@ public class ComponentProcessor {
 
         return instructions.toString();
     }
-    }
 
     /**
      * Adds literal to list from GPIORegister
