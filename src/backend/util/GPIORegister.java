@@ -39,7 +39,7 @@ public enum GPIORegister {
     // GPIO_PINx_REG base register
     GPIO_PINX_REG("0x3FF44088"),
 
-    // PIO_PINx_REG default value with pull/push as driver
+    // GPIO_PINx_REG default value with pull/push as driver
     GPIO_PINX_VALUE("0x00000000");
 
     public final String value;
