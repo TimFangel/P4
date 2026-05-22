@@ -33,7 +33,7 @@ public class FunctionProcessor {
         }
 
         if (!FUNCTION_REGISTRY.containsKey(arg2.getName())) {
-            throw new IllegalArgumentException("Function identifier does not exists: " + arg2.getName());
+            throw new IllegalArgumentException("Function identifier does not exist: " + arg2.getName());
         }
         // Get function registry values
         IrValue[] reg = FUNCTION_REGISTRY.get(arg2.getName());
