@@ -268,7 +268,7 @@ public class ComponentProcessor {
         instructions.append(InstructionFormatter.getCommentCharacter() + "GPIO literals\n");
 
         LITERALS.keySet().stream().sorted().forEach(name -> {
-            instructions.append(".set %-19s %s%n".formatted(name, LITERALS.get(name)));
+            instructions.append(".set %-20s, %s%n".formatted(name, LITERALS.get(name)));
         });
 
         return instructions.toString();

@@ -14,7 +14,7 @@ public class WatchdogSetup {
         instructions.append(InstructionFormatter.getCommentCharacter() + "Watchdog literals\n");
 
         for (WatchdogRegister literal : WatchdogRegister.values()) {
-            instructions.append(".set %-19s %s%n".formatted(literal.name(), literal.value));
+            instructions.append(".set %-20s, %s%n".formatted(literal.name(), literal.value));
         }
 
         return instructions.toString();
