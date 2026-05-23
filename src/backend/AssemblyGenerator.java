@@ -19,7 +19,7 @@ import lombok.Setter;
 public class AssemblyGenerator {
     @Setter
     static int nextLabelNumber = 0;
-    static final String FLOAT_COPROCESSOR = "0x20000000";
+    static final String FLOAT_COPROCESSOR = "0x2";
 
     /**
      * Converts each ir instruction to assembly and writes it to a file
@@ -55,7 +55,11 @@ public class AssemblyGenerator {
             for (BasicBlock block : cfg.getBlocks()) {
                 // Add entry label and coprocessor, and watchdog setup
                 if (cfg.getEntry().equals(block)) {
-                    writer.write("app_main:");
+                    writer.write("app_main:"); // Add program entry
+                    writer.newLine();
+                    writer.write("entry a1, 16"); // Add stack entry
+                    writer.newLine();
+                    writer.write("rsil a15, 15"); // Disables default interrupts
                     writer.newLine();
 
                     writer.write(WatchdogSetup.writeMainWatchdogSetup());
@@ -72,10 +76,6 @@ public class AssemblyGenerator {
                     // Handle final setup before MAIN
                     if (instr.getOperator() == IrOperator.LABEL
                             && instr.getResult().getName().compareTo("MAIN") == 0) {
-                        writer.write("entry a1, 16"); // Add stack entry
-                        writer.newLine();
-                        writer.write("rsil a2, 15"); // Disables default interrupts
-                        writer.newLine();
 
                         writer.write(ComponentProcessor.handleFinalPortSetup());
                         writer.newLine();
