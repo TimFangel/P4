@@ -19,9 +19,9 @@ Nu burde du have fået spyttet et AST ud i tekstform i terminalen.
 
 #### Activating ESP-IDF
 
-In the esp-idf directory e.g. `~/user/esp-idf`
+In the esp-idf directory e.g. `~/esp-idf`
 
-Run: `export.sh` (or its alias)
+Run: `. export.sh` (or its alias)
 
 #### Set target
 
