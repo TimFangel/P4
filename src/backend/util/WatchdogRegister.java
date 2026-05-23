@@ -3,7 +3,7 @@ package backend.util;
 public enum WatchdogRegister {
     // Global values
     WDT_WRITE_KEY_VALUE("0x050D83AA1"),
-    WDT_FEED_VALUE("0x800000000"),
+    WDT_FEED_VALUE("0x1"),
     WDT_PRESCALAR_VALUE("0x00FF"),
 
     // MWDT0 register addresses/values
