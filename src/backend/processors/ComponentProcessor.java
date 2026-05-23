@@ -117,7 +117,7 @@ public class ComponentProcessor {
                 S32I a15, a14
                 """.formatted(Integer.parseInt(result.getName())));
 
-        if (gpioFuncXOutSelCfg != 0) {
+        if (direction == DirectionType.OUTPUT) {
             // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
             addGpioFuncxOutSelReg(result.getName());
             addLiteral("GPIO_FUNC%s_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
@@ -128,6 +128,8 @@ public class ComponentProcessor {
                     MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
                     S32I a15, a14
                     """.formatted(Integer.parseInt(result.getName())));
+        } else {
+            // TODO:
         }
 
         if (direction == DirectionType.OUTPUT) {
