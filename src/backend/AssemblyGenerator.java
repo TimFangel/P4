@@ -62,7 +62,9 @@ public class AssemblyGenerator {
                     writer.write("rsil a15, 15"); // Disables default interrupts
                     writer.newLine();
 
-                    writer.write(WatchdogSetup.writeMainWatchdogSetup());
+                    writer.write(WatchdogSetup.writeMain0WatchdogSetup());
+                    writer.newLine();
+                    writer.write(WatchdogSetup.writeMain1WatchdogSetup());
                     writer.newLine();
                     writer.write(WatchdogSetup.writeRTCWatchdogSetup());
                     writer.newLine();

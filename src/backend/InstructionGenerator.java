@@ -154,7 +154,7 @@ public class InstructionGenerator {
                 return functionProcessor.handleDefinition();
 
             case FEED_WD:
-                return WatchdogSetup.writeMainWatchdogFeed(result.getName());
+                return WatchdogSetup.writeMain0WatchdogFeed(result.getName());
 
             default:
                 throw new UnrecognizedOperatorException("Unrecognized Operator: " + operator);

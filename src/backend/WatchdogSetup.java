@@ -21,13 +21,13 @@ public class WatchdogSetup {
     }
 
     /**
-     * Create main watchdog (MWDT0) setup instructions
+     * Create main 0 watchdog (MWDT0) setup instructions
      * Enabling watchdog for system reset after:
      * 80 MHz / 26.000.000 = 82 seconds
      * 
      * @return setup instructions
      */
-    public static String writeMainWatchdogSetup() {
+    public static String writeMain0WatchdogSetup() {
         StringBuilder instructions = new StringBuilder();
         instructions.append(InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer setup\n");
 
@@ -35,6 +35,25 @@ public class WatchdogSetup {
         instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT0, "a14"));
         instructions.append(changeWatchdogConfiguration(WatchdogName.MWDT0));
         instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT0, "a14"));
+
+        return instructions.toString();
+    }
+
+    /**
+     * Create main 1 watchdog (MWDT0) setup instructions
+     * Enabling watchdog for system reset after:
+     * 80 MHz / 26.000.000 = 82 seconds
+     * 
+     * @return setup instructions
+     */
+    public static String writeMain1WatchdogSetup() {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append(InstructionFormatter.getCommentCharacter() + "Main1 watchdog timer setup\n");
+
+        // Setup instruction sequence
+        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT1, "a14"));
+        instructions.append(changeWatchdogConfiguration(WatchdogName.MWDT1));
+        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT1, "a14"));
 
         return instructions.toString();
     }
@@ -62,7 +81,7 @@ public class WatchdogSetup {
      * @param register available register (not a15)
      * @return feed instructions
      */
-    public static String writeMainWatchdogFeed(String register) {
+    public static String writeMain0WatchdogFeed(String register) {
         StringBuilder instructions = new StringBuilder();
         instructions.append("\n" + InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer feeding\n");
 
