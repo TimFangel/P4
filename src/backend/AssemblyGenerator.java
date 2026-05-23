@@ -3,6 +3,7 @@ package backend;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.ProcessBuilder.Redirect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -12,6 +13,7 @@ import backend.processors.FunctionProcessor;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
+import ir.util.IrOperator;
 import lombok.Setter;
 
 public class AssemblyGenerator {
@@ -48,8 +50,6 @@ public class AssemblyGenerator {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             writer.write(writeHeader());
             writer.newLine();
-            writer.write(WatchdogSetup.writeLiterals());
-            writer.newLine();
 
             for (BasicBlock block : cfg.getBlocks()) {
                 // Add entry label and coprocessor, and watchdog setup
@@ -68,6 +68,13 @@ public class AssemblyGenerator {
 
                 // Write instructions
                 for (IrInstruction instr : block.getInstructions()) {
+                    // Handle final setup before MAIN
+                    if (instr.getOperator() == IrOperator.LABEL
+                            && instr.getResult().getName().compareTo("MAIN") == 0) {
+                        writer.write(ComponentProcessor.handleFinalPortSetup());
+                        writer.newLine();
+                    }
+
                     InstructionGenerator ig = new InstructionGenerator(instr);
                     writer.write(InstructionFormatter.format(ig.write(), instr.toString()));
                 }
@@ -75,7 +82,9 @@ public class AssemblyGenerator {
                 writer.newLine();
             }
 
-            // TODO: write port literals and handleFinalPortSetup
+            writer.write(WatchdogSetup.writeLiterals());
+            writer.newLine();
+            writer.write(ComponentProcessor.writeLiterals());
         }
     }
 

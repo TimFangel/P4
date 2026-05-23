@@ -1,17 +1,25 @@
 functions {
-    int func a(int b) {
-        return b;
-    }
 }
 
 setup {
- int a = 1000;
+    component x {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: output;
+
+        bool b = true;
+    }
+
+    int i = 1;
+    bool v = true;
 }
 
 main {
-    while (a > 100) {
-        a = a - 2;
+    i = i + 1;
+    
+    if (i == 0) {
+        v = !v;
+        x.b = v;
     }
-
-    a = 1000;
 }

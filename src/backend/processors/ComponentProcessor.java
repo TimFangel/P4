@@ -14,9 +14,7 @@ import exception.InvalidOperatorException;
 import exception.NonRegisterArgsException;
 
 /* TODO:
- * print literals
- * print final instructions
- * missing GPIO_FUNCy_IN_SEL_CFG_REG/GPIO_FUNCx_OEN_SEL???
+ * missing GPIO_FUNCx_IN_SEL_CFG_REG/GPIO_FUNCx_OEN_SEL???
  * test
  * setup analog ports
  * read/write analog ports
@@ -77,10 +75,10 @@ public class ComponentProcessor {
         return InstructionFormatter.formatLong("""
                         MOVI a15, GPIO_ENABLE_REG
                         MOVI a14, GPIO_ENABLE_VALUE
-                        S32I a15, a14
+                        S32I a14, a15
                         MOVI a15, GPIO_ENABLE1_REG
                         MOVI a14, GPIO_ENABLE1_VALUE
-                        S32I a15, a14
+                        S32I a14, a15
                 """, "Enable/disable outputs");
     }
 
@@ -117,7 +115,7 @@ public class ComponentProcessor {
         instructions.append("""
                 MOVI a15, IO_MUX_GPIO%d_REG
                 MOVI a14, IO_MUX_GPIO%<d_VALUE
-                S32I a15, a14
+                S32I a14, a15
                 """.formatted(Integer.parseInt(result.getName())));
 
         if (direction == DirectionType.OUTPUT) {
@@ -129,7 +127,7 @@ public class ComponentProcessor {
             instructions.append("""
                     MOVI a15, GPIO_FUNC%d_OUT_SEL_CFG_REG
                     MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
-                    S32I a15, a14
+                    S32I a14, a15
                     """.formatted(Integer.parseInt(result.getName())));
         } else {
             // TODO:
@@ -144,7 +142,7 @@ public class ComponentProcessor {
             instructions.append("""
                     MOVI a15, GPIO_PIN%d_REG
                     MOVI a14, GPIO_PINX_VALUE
-                    S32I a15, a14
+                    S32I a14, a15
                     """.formatted(Integer.parseInt(result.getName())));
         }
 
@@ -154,13 +152,13 @@ public class ComponentProcessor {
     public String handlePolling() {
         StringBuilder instructions = new StringBuilder();
         int port = Integer.parseInt(arg1.getName());
-        String regSuffix = port < 32 ? "" : "1"; // A 1 is added to the register name for ports >31
+        String regSuffix = port < 32 ? "" : "1"; // A '1' is added to the register name for ports >31
 
-        if (arg1.getType() != Type.B_REG) {
+        if (result.getType() != Type.B_REG) {
             throw new NonRegisterArgsException("Cannot do digital R/W on non bool register got: " + result.getType());
         }
 
-        instructions.append(InstructionFormatter.getCommentCharacter() + " Port %d read")
+        String title = (InstructionFormatter.getCommentCharacter() + " Port %d read%n".formatted(port));
         String trueLabel = AssemblyGenerator.newLabel();
         String endLabel = AssemblyGenerator.newLabel();
         addLiteral("GPIO%d_IN_MASK".formatted(port), 1 << port % 32);
@@ -208,13 +206,13 @@ public class ComponentProcessor {
                         MOVI a15, GPIO_OUT%s_W1TC_REG
                         J %s
                         %s:
-                        MOVI a15, GPIO_OUT%1$s_W1TC_REG
+                        MOVI a15, GPIO_OUT%1$s_W1TS_REG
                         %2$s:
                         """.formatted(regSuffix, falseLabel, trueLabel));
 
                 // Write to register
                 instructions.append("""
-                        S32I a15, a14
+                        S32I a14, a15
                         """);
                 break;
 
@@ -223,10 +221,9 @@ public class ComponentProcessor {
         }
 
         instructions.append(endLabel + ":");
-        return InstructionFormatter.formatLong(
-            instructions.toString(), 
-            operator + result.getName() + " " + arg1.getName() + " " + arg2.getName()
-        );
+        return title + InstructionFormatter.formatLong(
+                instructions.toString(),
+                operator + " " + result.getName() + " " + arg1.getName() + " " + arg2.getName());
 
         // # COMPR a2 2 1000
     }
@@ -271,7 +268,7 @@ public class ComponentProcessor {
         instructions.append(InstructionFormatter.getCommentCharacter() + "GPIO literals\n");
 
         LITERALS.keySet().stream().sorted().forEach(name -> {
-            instructions.append(".set " + name + " " + LITERALS.get(name) + "\n");
+            instructions.append(".set %-19s %s%n".formatted(name, LITERALS.get(name)));
         });
 
         return instructions.toString();

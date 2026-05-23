@@ -14,7 +14,7 @@ public class WatchdogSetup {
         instructions.append(InstructionFormatter.getCommentCharacter() + "Watchdog literals\n");
 
         for (WatchdogRegister literal : WatchdogRegister.values()) {
-            instructions.append(".set " + literal.name() + " " + literal.value + "\n");
+            instructions.append(".set %-19s %s%n".formatted(literal.name(), literal.value));
         }
 
         return instructions.toString();
@@ -90,7 +90,7 @@ public class WatchdogSetup {
         String instructions = """
                 MOVI a15, %s_WDT_FEED
                 MOVI %s, WDT_FEED_VALUE
-                S32I a15, %s
+                S32I %s, a15
                 """.formatted(name, register, register);
 
         return InstructionFormatter.formatLong(instructions, "Feed watchdog");
@@ -116,7 +116,7 @@ public class WatchdogSetup {
         String instructions = """
                 MOVI a15, %s_PROTECT
                 MOVI %s, %s
-                S32I a15, %s
+                S32I %s, a15
                 """.formatted(name, register, key, register);
 
         return InstructionFormatter.formatLong(instructions, setState.toString() + " write protection");
@@ -137,7 +137,7 @@ public class WatchdogSetup {
         instructions.append("""
                 MOVI a15, %s_CONFIG
                 MOVI a14, %s_CONFIG_VALUE
-                S32I a15, a14
+                S32I a14, a15
                 """.formatted(name, name));
 
         // Set prescalar (not available for RWDT)
@@ -146,7 +146,7 @@ public class WatchdogSetup {
             instructions.append("""
                     MOVI a15, %s_PRESCALAR
                     MOVI a14, %s_PRESCALAR_VALUE
-                    S32I a15, a14
+                    S32I a14, a15
                     """.formatted(name, name));
         }
 

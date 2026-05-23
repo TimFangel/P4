@@ -35,7 +35,10 @@ public enum GPIORegister {
     IO_MUX_GPIO23_REG("0x3FF4908C"),
 
     // GPIO_FUNCx_OUT_SEL base register
-    GPIO_FUNCX_OUT_SEL_CFG("0x3FF44130"),
+    GPIO_FUNCX_OUT_SEL_CFG("0x3FF44530"),
+
+    // GPIO_FUNCx_IN_SEL base register
+    GPIO_FUNCX_IN_SEL_CFG("0x3FF44130"),
 
     // GPIO_PINx_REG base register
     GPIO_PINX_REG("0x3FF44088"),
