@@ -1,19 +1,22 @@
 package backend.processors;
 
 import frontend.abstract_syntax.component.constants.component_types.DirectionType;
+import frontend.abstract_syntax.type.Type;
 import ir.IrValue;
 import ir.util.IrOperator;
 import java.util.HashMap;
 
+import backend.AssemblyGenerator;
 import backend.InstructionFormatter;
 import backend.util.GPIORegister;
 import exception.ConfigurationException;
+import exception.InvalidOperatorException;
+import exception.NonRegisterArgsException;
 
 /* TODO:
  * print literals
  * print final instructions
- * read/write digital ports
- * missing GPIO_FUNCy_IN_SEL_CFG_REG???
+ * missing GPIO_FUNCy_IN_SEL_CFG_REG/GPIO_FUNCx_OEN_SEL???
  * test
  * setup analog ports
  * read/write analog ports
@@ -149,8 +152,83 @@ public class ComponentProcessor {
     }
 
     public String handlePolling() {
-        // TODO: # COMPR a2 2 1000
-        return "COMPR/W " + result.getName() + " " + arg1.getName() + " " + arg2.getName();
+        StringBuilder instructions = new StringBuilder();
+        int port = Integer.parseInt(arg1.getName());
+        String regSuffix = port < 32 ? "" : "1"; // A 1 is added to the register name for ports >31
+
+        if (arg1.getType() != Type.B_REG) {
+            throw new NonRegisterArgsException("Cannot do digital R/W on non bool register got: " + result.getType());
+        }
+
+        instructions.append(InstructionFormatter.getCommentCharacter() + " Port %d read")
+        String trueLabel = AssemblyGenerator.newLabel();
+        String endLabel = AssemblyGenerator.newLabel();
+        addLiteral("GPIO%d_IN_MASK".formatted(port), 1 << port % 32);
+
+        // TODO if stmt
+
+        switch (operator) {
+            case COMPR:
+                addLiteral("GPIO_IN%s_REG".formatted(regSuffix));
+
+                // Load all input ports
+                instructions.append("""
+                        MOVI a15, GPIO_%sIN_REG
+                        L32I a15, a14, 0
+                        """.formatted(regSuffix));
+
+                // Mask specified port and branch if high/true
+                instructions.append("""
+                        MOVI a15, GPIO%d_IN_MASK
+                        BALL a14, a15, %d
+                        """.formatted(port, trueLabel));
+
+                // Clear(XORB) or set(ORBC) bit
+                instructions.append("""
+                        XORB %s, %<s, %<s
+                        J %s
+                        %s:
+                        ORBC %1$s, %<s, %<s
+                        """.formatted(result.getName(), endLabel, trueLabel));
+                break;
+
+            case COMPW:
+                addLiteral("GPIO_OUT%s_W1TC_REG".formatted(regSuffix)); // Clear reg
+                addLiteral("GPIO_OUT%s_W1TS_REG".formatted(regSuffix)); // Set reg
+                String falseLabel = AssemblyGenerator.newLabel();
+
+                // Determine if the port is high/true or low/false
+                instructions.append("""
+                        MOVI a14, GPIO%d_IN_MASK
+                        BT %s, %s
+                        """.formatted(port, result.getName(), trueLabel));
+
+                // Clear or set port value
+                instructions.append("""
+                        MOVI a15, GPIO_OUT%s_W1TC_REG
+                        J %s
+                        %s:
+                        MOVI a15, GPIO_OUT%1$s_W1TC_REG
+                        %2$s:
+                        """.formatted(regSuffix, falseLabel, trueLabel));
+
+                // Write to register
+                instructions.append("""
+                        S32I a15, a14
+                        """);
+                break;
+
+            default:
+                throw new InvalidOperatorException("Could not generate component polling " + operator);
+        }
+
+        instructions.append(endLabel + ":");
+        return InstructionFormatter.formatLong(
+            instructions.toString(), 
+            operator + result.getName() + " " + arg1.getName() + " " + arg2.getName()
+        );
+
+        // # COMPR a2 2 1000
     }
 
     /**
