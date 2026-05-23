@@ -4,11 +4,11 @@ public enum WatchdogRegister {
     // Global values
     WDT_WRITE_KEY_VALUE("0x050D83AA1"),
     WDT_FEED_VALUE("0x1"),
-    WDT_PRESCALAR_VALUE("0x00FF"),
 
     // MWDT0 register addresses/values
     MWDT0_CONFIG("0x3FF5F048"),
     MWDT0_PRESCALAR("0x3FF5F04C"),
+    MWDT0_PRESCALAR_VALUE("0x00FF"),
     MWDT0_FEED("0x3FF5F060"),
     MWDT0_PROTECT("0x3FF5F064"),
     /*
