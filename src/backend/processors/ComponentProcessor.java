@@ -75,10 +75,10 @@ public class ComponentProcessor {
         return InstructionFormatter.formatLong("""
                         MOVI a15, GPIO_ENABLE_REG
                         MOVI a14, GPIO_ENABLE_VALUE
-                        S32I a14, a15
+                        S32I a14, a15, 0
                         MOVI a15, GPIO_ENABLE1_REG
                         MOVI a14, GPIO_ENABLE1_VALUE
-                        S32I a14, a15
+                        S32I a14, a15, 0
                 """, "Enable/disable outputs");
     }
 
@@ -115,7 +115,7 @@ public class ComponentProcessor {
         instructions.append("""
                 MOVI a15, IO_MUX_GPIO%d_REG
                 MOVI a14, IO_MUX_GPIO%<d_VALUE
-                S32I a14, a15
+                S32I a14, a15, 0
                 """.formatted(Integer.parseInt(result.getName())));
 
         if (direction == DirectionType.OUTPUT) {
@@ -127,7 +127,7 @@ public class ComponentProcessor {
             instructions.append("""
                     MOVI a15, GPIO_FUNC%d_OUT_SEL_CFG_REG
                     MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
-                    S32I a14, a15
+                    S32I a14, a15, 0
                     """.formatted(Integer.parseInt(result.getName())));
         } else {
             // TODO:
@@ -142,7 +142,7 @@ public class ComponentProcessor {
             instructions.append("""
                     MOVI a15, GPIO_PIN%d_REG
                     MOVI a14, GPIO_PINX_VALUE
-                    S32I a14, a15
+                    S32I a14, a15, 0
                     """.formatted(Integer.parseInt(result.getName())));
         }
 
@@ -212,7 +212,7 @@ public class ComponentProcessor {
 
                 // Write to register
                 instructions.append("""
-                        S32I a14, a15
+                        S32I a14, a15, 0
                         """);
                 break;
 
