@@ -13,6 +13,8 @@ import exception.ConfigurationException;
  * print literals
  * print final instructions
  * read/write digital ports
+ * missing GPIO_FUNCy_IN_SEL_CFG_REG???
+ * test
  * setup analog ports
  * read/write analog ports
  */
