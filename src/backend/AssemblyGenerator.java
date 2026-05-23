@@ -19,7 +19,7 @@ import lombok.Setter;
 public class AssemblyGenerator {
     @Setter
     static int nextLabelNumber = 0;
-    static final String FLOAT_COPROCESSOR = "0x2";
+    static final String FLOAT_COPROCESSOR = "2";
 
     /**
      * Converts each ir instruction to assembly and writes it to a file
@@ -88,8 +88,6 @@ public class AssemblyGenerator {
                 writer.newLine();
             }
 
-            writer.write(".set %-20s, %s".formatted("FLOAT_COPROCESSOR", FLOAT_COPROCESSOR));
-            writer.newLine();
             writer.write(WatchdogSetup.writeLiterals());
             writer.newLine();
             writer.write(ComponentProcessor.writeLiterals());
@@ -106,7 +104,7 @@ public class AssemblyGenerator {
         string.append(InstructionFormatter.getCommentCharacter() + " ESP-IDF compiler setup\n");
         string.append(".section .text\n"); // Set following section (everything) to instructions (text)
         string.append(".global app_main\n"); // Set app_main as a global function so a compiler can see it
-        string.append(".type app_main, @function");
+        string.append(".type app_main, @function\n");
         string.append(".literal_position\n"); // Set position of large constants to here (move after func if necessary)
 
         return string.toString();
@@ -117,7 +115,7 @@ public class AssemblyGenerator {
         String title = InstructionFormatter.getCommentCharacter() + " Coprocessor setup\n";
 
         // Set up float coprocessor
-        string.append("MOVI a2, FLOAT_COPROCESSOR\n"); // Select gloat coprocessor
+        string.append("MOVI a2, %s%n".formatted(FLOAT_COPROCESSOR)); // Select gloat coprocessor
         string.append("WSR a2, CPENABLE\n"); // Enable coprocessors with a2
         string.append("RSYNC"); // Confirm change with synchronization
 
