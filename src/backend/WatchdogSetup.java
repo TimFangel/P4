@@ -88,7 +88,7 @@ public class WatchdogSetup {
 
         // Feed watchdog
         String instructions = """
-                MOVI a15, %s_WDT_FEED
+                MOVI a15, %s_FEED
                 MOVI %s, WDT_FEED_VALUE
                 S32I %s, a15, 0
                 """.formatted(name, register, register);
