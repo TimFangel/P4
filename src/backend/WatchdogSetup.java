@@ -4,6 +4,7 @@ import backend.util.WatchdogName;
 import backend.util.WriteProtectionState;
 import exception.RegisterException;
 import backend.util.WatchdogRegister;
+import java.util.Arrays;
 
 public class WatchdogSetup {
     private WatchdogSetup() {
@@ -23,7 +24,7 @@ public class WatchdogSetup {
     /**
      * Create main 0 watchdog (MWDT0) setup instructions
      * Enabling watchdog for system reset after:
-     * 80 MHz / 26.000.000 = 82 seconds
+     * 10 seconds
      * 
      * @return setup instructions
      */
@@ -41,8 +42,7 @@ public class WatchdogSetup {
 
     /**
      * Create main 1 watchdog (MWDT0) setup instructions
-     * Enabling watchdog for system reset after:
-     * 80 MHz / 26.000.000 = 82 seconds
+     * Disabling watchdog
      * 
      * @return setup instructions
      */
@@ -155,18 +155,31 @@ public class WatchdogSetup {
         // Write configuration to register
         instructions.append("""
                 MOVI a15, %s_CONFIG
-                MOVI a14, %s_CONFIG_VALUE
+                MOVI a14, %<s_CONFIG_VALUE
                 S32I a14, a15, 0
-                """.formatted(name, name));
+                """.formatted(name));
 
         // Set prescalar (not available for RWDT)
-        if (name != WatchdogName.RWDT) {
+        if (name != WatchdogName.RWDT
+                && Arrays.stream(WatchdogRegister.values())
+                        .anyMatch(r -> r.name().equals("%s_PRESCALAR_VALUE".formatted(name)))) {
 
             instructions.append("""
                     MOVI a15, %s_PRESCALAR
-                    MOVI a14, %s_PRESCALAR_VALUE
+                    MOVI a14, %<s_PRESCALAR_VALUE
                     S32I a14, a15, 0
-                    """.formatted(name, name));
+                    """.formatted(name));
+        }
+
+        // Set Stage0 timeout value
+        if (Arrays.stream(WatchdogRegister.values())
+                .anyMatch(r -> r.name().equals("%s_STAGE0_VALUE".formatted(name)))) {
+
+            instructions.append("""
+                    MOVI a15, %s_STAGE0_REG
+                    MOVI a14, %<s_STAGE0_VALUE
+                    S32I a14, a15, 0
+                    """.formatted(name));
         }
 
         return InstructionFormatter.formatLong(instructions.toString(), comments);
