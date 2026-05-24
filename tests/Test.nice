@@ -2,13 +2,26 @@ functions {
 }
 
 setup {
+    component x {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: output;
 
+        bool b = true;
+    }
+
+    int i = 1;
+    bool v = true;
 }
 
 main {
-
-    bool a = true;
-    while (a) {
-
+    i = i + 1;
+    
+    if (i > 1000000) {
+        i = 0;
+        v = !v;
+        x.b = v;
     }
+    
 }
