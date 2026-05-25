@@ -188,7 +188,7 @@ public class ComponentProcessor {
 
         // Branch to end if time has not ran out
         instructions.append("""
-                SUB a15, a15, %s
+                SUB a15, %s, a15
                 BLTZ a15, %s
                 """.formatted(timeReg, endLabel));
 

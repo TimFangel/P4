@@ -1,7 +1,7 @@
 package backend.processors;
 
 import backend.InstructionFormatter;
-import backend.util.WatchdogRegister;
+import backend.util.TimerRegister;
 import exception.NonRegisterResultException;
 import frontend.abstract_syntax.type.Type;
 import ir.IrValue;
@@ -24,9 +24,9 @@ public class TimerProcessor {
 
     public static String writeLiterals() {
         StringBuilder instructions = new StringBuilder();
-        instructions.append(InstructionFormatter.getCommentCharacter() + "Watchdog literals\n");
+        instructions.append(InstructionFormatter.getCommentCharacter() + "Timer literals\n");
 
-        for (WatchdogRegister literal : WatchdogRegister.values()) {
+        for (TimerRegister literal : TimerRegister.values()) {
             instructions.append(".set %-20s, %s%n".formatted(literal.name(), literal.value));
         }
 
