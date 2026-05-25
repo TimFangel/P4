@@ -18,7 +18,7 @@ setup {
         interval: 1000; 
         direction: input;
 
-        bool above100lux = false;  
+        bool above2000lux = false;  
     }
 
     component lamp {

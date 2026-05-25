@@ -19,7 +19,7 @@ main {
     int cornerTwoLightLevel = 1000;
     int roomLightLevel = 2000+1000 / 2;
 
-    if (roomLightLevel =< 1500 ) {
-        light.on = true
+    if (roomLightLevel <= 1500) {
+        light.on = true;
     }
 }

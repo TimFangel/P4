@@ -176,7 +176,7 @@ class AcceptanceTest {
     void M5unaryOp() {
         assertDoesNotThrow(() -> {
 
-            String fileName = "M5_unaryOp";
+            String fileName = "C4_unaryOp";
 
             String path = Paths.get("tests", "resources", "acceptance", fileName + ".nice").toString();
 

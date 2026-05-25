@@ -10,7 +10,7 @@ setup {
         interval: 1000; 
         direction: output;
 
-        int speed = 0; 
+        bool highSpeed = false; 
     }
 
     component thermometer {
@@ -19,12 +19,12 @@ setup {
         interval: 1000; 
         direction: input;
 
-        float temperature = 0.0; 
+        bool lowTemperature = false; 
     }
 }
 
 main {
-    float difference = thermometer.temperature - targetTemp; 
+    float difference = 20.0 - 30.0; 
     
     // if difference is negative, invert it
     if(difference < 0.0){
@@ -34,11 +34,11 @@ main {
     // if difference greater than 5 degrees, adjust lamp 
     if (difference >= 5.0 ) {
         // increase if temperature is greatest
-        if (thermometer.temperature > targetTemp) {
-            fan.speed = fan.speed + 1; 
+        if (!thermometer.lowTemperature) {
+            fan.highSpeed = true; 
         // decrease if temperature is lowest 
-        } else if (thermometer.temperature <= targetTemp) {
-            fan.speed = fan.speed - 1; 
+        } else if (thermometer.lowTemperature) {
+            fan.highSpeed = false; 
         } 
     }
 }
