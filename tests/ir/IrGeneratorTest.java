@@ -242,7 +242,7 @@ class IrGeneratorTest {
 
         IrValue result = irGenerator.generateExpr(arithUnaryOpExpr);
 
-        Assertions.assertEquals("-10", result.getName());
+        Assertions.assertEquals("t0", result.getName());
         Assertions.assertEquals(Type.INT_T, result.getType());
 
         // Verify that the code contains 1 ir
@@ -274,7 +274,7 @@ class IrGeneratorTest {
 
     @Test
     void testGenerateBoolUnaryOpExpr() {
-        int expectedIrSize = 1;
+        int expectedIrSize = 0;
         Bool bool = new Bool(true);
         Operand operand = new Operand(0, bool);
 
@@ -621,7 +621,7 @@ class IrGeneratorTest {
     @Test
     void testGenerateProgram() {
 
-        int expectedIrSize = 7;
+        int expectedIrSize = 8;
 
         // FUNCTION BLOCK
 

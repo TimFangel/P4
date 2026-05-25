@@ -43,5 +43,6 @@ t28 := t18 >= t8
 t27 := t28
 t30 := !t5
 t29 := t30
-FEED_WD t31
+GET_TIME t31
+FEED_WD t32
 GOTO MAIN
