@@ -3,7 +3,7 @@ functions {
 
 setup {
     component light {
-        port: 28;
+        port: 13;
         protocol: analog;
         interval: 1000;
         direction: output;
