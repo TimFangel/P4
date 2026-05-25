@@ -5,6 +5,7 @@ import exception.InvalidOperatorException;
 import exception.InvalidRegisterException;
 import exception.NonRegisterArgsException;
 import exception.NonRegisterResultException;
+import exception.RegisterException;
 import frontend.abstract_syntax.type.Type;
 import ir.IrValue;
 import ir.util.IrOperator;
@@ -37,6 +38,28 @@ public class ComparisonProcessor {
                 return "ORB " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
             default:
                 throw new InvalidOperatorException("Could not generate logical comparison for " + operator);
+        }
+    }
+
+    public String handleBoolComparison() {
+        if (result.getType() != Type.B_REG) {
+            throw new NonRegisterResultException("Cannot generate boolean expression for non-register result");
+        }
+        if (arg1.getType() != Type.B_REG || arg2.getType() != Type.B_REG) {
+            throw new NonRegisterArgsException("Cannot generate boolean expression for non-register args");
+        }
+        switch (operator) {
+            case EQ: 
+                return """
+                        XORB %s, %s, %s
+                        ORBC %s, %<s, %<s 
+                        XORB %1$s, %4$s, %1$s
+                        """.formatted(result.getName(), arg1.getName(), arg2.getName(), boolScratchReg);
+            case NEQ: 
+                return """
+                        XORB %s, %s, %s
+                        """.formatted(result.getName(), arg1.getName(), arg2.getName());
+            default: throw new RegisterException("Cannot do comparison operation on " + result.getType());
         }
     }
 
