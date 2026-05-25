@@ -229,13 +229,11 @@ public class IrGenerator {
             // generate left and right subexpressions or immutable assignment.
             if (binOp.getExprLeft() instanceof Operand o) {
                 left = generateImmutableAssignment(o);
-                generateStmt(new AssStmt(o.getLineNumber(), left.getName(), o));
             } else {
                 left = generateExpr(binOp.getExprLeft());
             }
             if (binOp.getExprRight() instanceof Operand o) {
                 right = generateImmutableAssignment(o);
-                generateStmt(new AssStmt(o.getLineNumber(), right.getName(), o));
             } else {
                 right = generateExpr(binOp.getExprRight());
             }
@@ -352,6 +350,7 @@ public class IrGenerator {
 
             try {
                 // create an IrValue for the result.
+                String abcd = symbol.getIrName();
                 IrValue result = new IrValue(symbol.getIrName(), symbol.getType());
 
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, result));
@@ -508,7 +507,6 @@ public class IrGenerator {
      * @param program NICE32 AST's root node.
      */
     public void generateProgram(Program program) {
-        boolean timeSet = false;
 
         // Generate functions
         generateStmt(program.getFunctions());
@@ -529,6 +527,9 @@ public class IrGenerator {
         // Generate main
         generateStmt(program.getMain());
 
+        // Get time before first polling
+        createIR(new IrInstruction(IrOperator.GET_TIME, null, null, newTemp(Type.INT_T)));
+
         // create polling for components
         List<IrInstructionInterface> temp = new ArrayList<>();
         for (IrInstructionInterface c : code) {
@@ -537,12 +538,6 @@ public class IrGenerator {
                 IrValue startVar = comp.getVariables().get(0).getResult();
                 if (startVar == null) {
                     throw new NoSuchElementException("Could not read first variable in '" + comp.getName() + "'");
-                }
-
-                // Get time before first polling
-                if (!timeSet) {
-                    timeSet = true;
-                    createIR(new IrInstruction(IrOperator.GET_TIME, null, null, newTemp(Type.INT_T)));
                 }
 
                 // create IR depending on component direction
