@@ -1,48 +1,27 @@
 functions {
-    int func one(int n) {
-        return 2 * n;
-    }
-    int func two(float n) {
-        return 3 * (int) n;
-    }
-    int func three(bool b) {
-        return 100;
-    }
-
-    float func four(int n) {
-        return 2.0 * (float) n;
-    }
-    float func five(float n) {
-        return 3.0 * n;
-    }
-    float func six(bool b) {
-        return 100.0;
-    }
-
-    bool func seven(int n) {    
-        return true;
-    }
-    bool func eight(float n) {    
-        return true;
-    }
-    bool func nine(bool b) {    
-        return true;
-    }
 }
 
 setup {
+    component x {
+        port: 2;
+        protocol: digital;
+        interval: 1000;
+        direction: output;
+
+        bool b = true;
+    }
+
+    int i = 1;
+    bool v = true;
 }
 
 main {
-    int a = one(2);
-    int b = two(3.0);
-    int c = three(true);
-
-    float d = four(2);
-    float e = five(3.0);
-    float f = six(true);
-
-    bool g = seven(2);
-    bool h = eight(3.0);
-    bool i = nine(true);
+    i = i + 1;
+    
+    if (i > 1000000) {
+        i = 0;
+        v = !v;
+        x.b = v;
+    }
+    
 }

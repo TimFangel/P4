@@ -12,11 +12,13 @@ import backend.processors.FunctionProcessor;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
+import ir.util.IrOperator;
 import lombok.Setter;
 
 public class AssemblyGenerator {
     @Setter
     static int nextLabelNumber = 0;
+    static final String FLOAT_COPROCESSOR = "2";
 
     /**
      * Converts each ir instruction to assembly and writes it to a file
@@ -48,16 +50,20 @@ public class AssemblyGenerator {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(path.toFile()))) {
             writer.write(writeHeader());
             writer.newLine();
-            writer.write(WatchdogSetup.writeLiterals());
-            writer.newLine();
 
             for (BasicBlock block : cfg.getBlocks()) {
                 // Add entry label and coprocessor, and watchdog setup
                 if (cfg.getEntry().equals(block)) {
-                    writer.write("app_main:");
+                    writer.write("app_main:"); // Add program entry
+                    writer.newLine();
+                    writer.write("entry a1, 16"); // Add stack entry
+                    writer.newLine();
+                    writer.write("rsil a15, 15"); // Disables default interrupts
                     writer.newLine();
 
-                    writer.write(WatchdogSetup.writeMainWatchdogSetup());
+                    writer.write(WatchdogSetup.writeMain0WatchdogSetup());
+                    writer.newLine();
+                    writer.write(WatchdogSetup.writeMain1WatchdogSetup());
                     writer.newLine();
                     writer.write(WatchdogSetup.writeRTCWatchdogSetup());
                     writer.newLine();
@@ -68,6 +74,14 @@ public class AssemblyGenerator {
 
                 // Write instructions
                 for (IrInstruction instr : block.getInstructions()) {
+                    // Handle final setup before MAIN
+                    if (instr.getOperator() == IrOperator.LABEL
+                            && instr.getResult().getName().compareTo("MAIN") == 0) {
+
+                        writer.write(ComponentProcessor.handleFinalPortSetup());
+                        writer.newLine();
+                    }
+
                     InstructionGenerator ig = new InstructionGenerator(instr);
                     writer.write(InstructionFormatter.format(ig.write(), instr.toString()));
                 }
@@ -75,7 +89,9 @@ public class AssemblyGenerator {
                 writer.newLine();
             }
 
-            // TODO: write port literals and handleFinalPortSetup
+            writer.write(WatchdogSetup.writeLiterals());
+            writer.newLine();
+            writer.write(ComponentProcessor.writeLiterals());
         }
     }
 
@@ -89,6 +105,7 @@ public class AssemblyGenerator {
         string.append(InstructionFormatter.getCommentCharacter() + " ESP-IDF compiler setup\n");
         string.append(".section .text\n"); // Set following section (everything) to instructions (text)
         string.append(".global app_main\n"); // Set app_main as a global function so a compiler can see it
+        string.append(".type app_main, @function\n");
         string.append(".literal_position\n"); // Set position of large constants to here (move after func if necessary)
 
         return string.toString();
@@ -99,7 +116,7 @@ public class AssemblyGenerator {
         String title = InstructionFormatter.getCommentCharacter() + " Coprocessor setup\n";
 
         // Set up float coprocessor
-        string.append("MOVI a2, 2\n"); // Select coprocessor 1 (zero indexed)
+        string.append("MOVI a2, %s\n".formatted(FLOAT_COPROCESSOR)); // Select float coprocessor
         string.append("WSR a2, CPENABLE\n"); // Enable coprocessors with a2
         string.append("RSYNC"); // Confirm change with synchronization
 

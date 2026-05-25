@@ -4,6 +4,7 @@ import backend.util.WatchdogName;
 import backend.util.WriteProtectionState;
 import exception.RegisterException;
 import backend.util.WatchdogRegister;
+import java.util.Arrays;
 
 public class WatchdogSetup {
     private WatchdogSetup() {
@@ -14,20 +15,20 @@ public class WatchdogSetup {
         instructions.append(InstructionFormatter.getCommentCharacter() + "Watchdog literals\n");
 
         for (WatchdogRegister literal : WatchdogRegister.values()) {
-            instructions.append(".set " + literal.name() + " " + literal.value + "\n");
+            instructions.append(".set %-20s, %s%n".formatted(literal.name(), literal.value));
         }
 
         return instructions.toString();
     }
 
     /**
-     * Create main watchdog (MWDT0) setup instructions
+     * Create main 0 watchdog (MWDT0) setup instructions
      * Enabling watchdog for system reset after:
-     * 80 MHz / 26.000.000 = 82 seconds
+     * 10 seconds
      * 
      * @return setup instructions
      */
-    public static String writeMainWatchdogSetup() {
+    public static String writeMain0WatchdogSetup() {
         StringBuilder instructions = new StringBuilder();
         instructions.append(InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer setup\n");
 
@@ -35,6 +36,24 @@ public class WatchdogSetup {
         instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT0, "a14"));
         instructions.append(changeWatchdogConfiguration(WatchdogName.MWDT0));
         instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT0, "a14"));
+
+        return instructions.toString();
+    }
+
+    /**
+     * Create main 1 watchdog (MWDT1) setup instructions
+     * Disabling watchdog
+     * 
+     * @return setup instructions
+     */
+    public static String writeMain1WatchdogSetup() {
+        StringBuilder instructions = new StringBuilder();
+        instructions.append(InstructionFormatter.getCommentCharacter() + "Main1 watchdog timer setup\n");
+
+        // Setup instruction sequence
+        instructions.append(changeWriteProtection(WriteProtectionState.DISABLE, WatchdogName.MWDT1, "a14"));
+        instructions.append(changeWatchdogConfiguration(WatchdogName.MWDT1));
+        instructions.append(changeWriteProtection(WriteProtectionState.ENABLE, WatchdogName.MWDT1, "a14"));
 
         return instructions.toString();
     }
@@ -62,7 +81,7 @@ public class WatchdogSetup {
      * @param register available register (not a15)
      * @return feed instructions
      */
-    public static String writeMainWatchdogFeed(String register) {
+    public static String writeMain0WatchdogFeed(String register) {
         StringBuilder instructions = new StringBuilder();
         instructions.append("\n" + InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer feeding\n");
 
@@ -88,9 +107,9 @@ public class WatchdogSetup {
 
         // Feed watchdog
         String instructions = """
-                MOVI a15, %s_WDT_FEED
+                MOVI a15, %s_FEED
                 MOVI %s, WDT_FEED_VALUE
-                S32I a15, %s
+                S32I %s, a15, 0
                 """.formatted(name, register, register);
 
         return InstructionFormatter.formatLong(instructions, "Feed watchdog");
@@ -116,7 +135,7 @@ public class WatchdogSetup {
         String instructions = """
                 MOVI a15, %s_PROTECT
                 MOVI %s, %s
-                S32I a15, %s
+                S32I %s, a15, 0
                 """.formatted(name, register, key, register);
 
         return InstructionFormatter.formatLong(instructions, setState.toString() + " write protection");
@@ -136,18 +155,31 @@ public class WatchdogSetup {
         // Write configuration to register
         instructions.append("""
                 MOVI a15, %s_CONFIG
-                MOVI a14, %s_CONFIG_VALUE
-                S32I a15, a14
-                """.formatted(name, name));
+                MOVI a14, %<s_CONFIG_VALUE
+                S32I a14, a15, 0
+                """.formatted(name));
 
         // Set prescalar (not available for RWDT)
-        if (name != WatchdogName.RWDT) {
+        if (name != WatchdogName.RWDT
+                && Arrays.stream(WatchdogRegister.values())
+                        .anyMatch(r -> r.name().equals("%s_PRESCALAR_VALUE".formatted(name)))) {
 
             instructions.append("""
                     MOVI a15, %s_PRESCALAR
-                    MOVI a14, %s_PRESCALAR_VALUE
-                    S32I a15, a14
-                    """.formatted(name, name));
+                    MOVI a14, %<s_PRESCALAR_VALUE
+                    S32I a14, a15, 0
+                    """.formatted(name));
+        }
+
+        // Set Stage0 timeout value
+        if (Arrays.stream(WatchdogRegister.values())
+                .anyMatch(r -> r.name().equals("%s_STAGE0_VALUE".formatted(name)))) {
+
+            instructions.append("""
+                    MOVI a15, %s_STAGE0_REG
+                    MOVI a14, %<s_STAGE0_VALUE
+                    S32I a14, a15, 0
+                    """.formatted(name));
         }
 
         return InstructionFormatter.formatLong(instructions.toString(), comments);
