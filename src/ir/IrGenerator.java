@@ -351,7 +351,6 @@ public class IrGenerator {
 
             try {
                 // create an IrValue for the result.
-                String abcd = symbol.getIrName();
                 IrValue result = new IrValue(symbol.getIrName(), symbol.getType());
 
                 createIR(new IrInstruction(IrOperator.ASS, expr, null, result));
