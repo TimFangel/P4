@@ -158,7 +158,8 @@ public class ComponentProcessor {
             throw new NonRegisterArgsException("Cannot do digital R/W on non bool register got: " + result.getType());
         }
 
-        String title = (InstructionFormatter.getCommentCharacter() + " Port %d read%n".formatted(port));
+        String title = (InstructionFormatter.getCommentCharacter() + " Port %d %s%n"
+                .formatted(port, operator == IrOperator.COMPW ? "write" : "read"));
         String trueLabel = AssemblyGenerator.newLabel();
         String endLabel = AssemblyGenerator.newLabel();
         addLiteral("GPIO%d_IN_MASK".formatted(port), 1 << port % 32);
