@@ -196,15 +196,19 @@ public class IrGenerator {
         }
 
         if (expr instanceof ArithUnaryOpExpr unOp) {
-            // Generate assignment for immutables
+            // Generate assignment for immutables by negating value
             if (unOp.getExpr() instanceof Operand o) {
                 if (o.getValue() instanceof IntNum in) {
-                    return new IrValue("-" + String.valueOf(in.value()), Type.INT_T);
+                    o.setValue(new IntNum(-in.value()));
+                } else if (o.getValue() instanceof FloatNum fn) {
+                    o.setValue(new FloatNum(-fn.value()));
                 }
 
-                if (o.getValue() instanceof FloatNum fn) {
-                    return new IrValue("-" + String.valueOf(fn.value()), Type.FLOAT_T);
-                }
+                // Generate assignment
+                IrValue value = generateImmutableAssignment(o);
+                IrValue temp = newTemp(value.getType());
+
+                return temp;
             }
 
             // generate subexpression.

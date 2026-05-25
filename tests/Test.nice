@@ -2,38 +2,10 @@ functions {
 }
 
 setup {
-    component x {
-        port: 13;
-        protocol: digital;
-        interval: 1000;
-        direction: output;
-
-        bool b = false;
-    }
-
-    component y {
-        port: 14;
-        protocol: digital;
-        interval: 1000;
-        direction: input;
-
-        bool b = true;
-    }
-
-    int i = 1;
+    
 }
 
 main {
+    int a = -1 + -2;
 
-    if (y.b) {
-        i = i + 1;
-    } else {
-        i = 0;
-        x.b = false;
-    }
-    
-    if (i > 1000000) {
-        i = 0;
-        x.b = true;
-    }
 }
