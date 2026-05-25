@@ -18,7 +18,7 @@ setup {
         interval: 1000; 
         direction: input;
 
-        int lightLevel = 0;  
+        bool above2000lux = false;  
     }
 
     component lamp {
@@ -33,10 +33,10 @@ setup {
 
 main {
     // If button is on, but light is above 2000, turn off lamp
-    if (button.on && (lightSensor.lightLevel >= 2000)) {
+    if ((button.on == true) && (lightSensor.above2000lux == true)) {
         lamp.on = false;
-        // If lamp is off, but light is below 1000, turn on lamp
-    } else if ((button.on != false) || (lightSensor.lightLevel < 1000)){
+        // If lamp is off, but light is below 2000, turn on lamp
+    } else if ((lamp.on != true) || (lightSensor.above2000lux == false)){
         lamp.on = !false; 
     }
 }
