@@ -171,8 +171,8 @@ public class ComponentProcessor {
 
                 // Load all input ports
                 instructions.append("""
-                        MOVI a15, GPIO_%sIN_REG
-                        L32I a15, a14, 0
+                        MOVI a14, GPIO_IN%s_REG
+                        L32I a14, a14, 0
                         """.formatted(regSuffix));
 
                 // Mask specified port and branch if high/true
