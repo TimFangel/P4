@@ -55,8 +55,8 @@ public class FunctionProcessor {
     }
 
     public String handleDefinition() {
-        if (arg1.getType() != Type.FUNCTION) {
-            throw new RegisterException("Expected a function type but got: " + arg1.getName());
+        if (arg1.getType() != Type.INT_T && arg1.getType() != Type.FLOAT_T && arg1.getType() != Type.BOOL_T) {
+            throw new RegisterException("Expected a function type but got: " + arg1.getType());
         }
 
         if (FUNCTION_REGISTRY.containsKey(arg1.getName())) {
