@@ -11,7 +11,7 @@ public enum WatchdogRegister {
     MWDT0_PRESCALAR_VALUE(0x0001),
     MWDT0_STAGE0_REG("0x3FF5F050"),
     // 10 seconds to timeout
-    MWDT0_STAGE0_VALUE(12000),
+    MWDT0_STAGE0_VALUE(12207),
     MWDT0_FEED("0x3FF5F060"),
     MWDT0_PROTECT("0x3FF5F064"),
     /*

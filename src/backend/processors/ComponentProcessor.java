@@ -14,10 +14,7 @@ import exception.InvalidOperatorException;
 import exception.NonRegisterArgsException;
 
 /* TODO:
- * missing GPIO_FUNCx_IN_SEL_CFG_REG/GPIO_FUNCx_OEN_SEL???
- * test
- * setup analog ports
- * read/write analog ports
+ * if stmt
  */
 
 public class ComponentProcessor {
