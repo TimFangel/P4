@@ -116,7 +116,7 @@ public class AssemblyGenerator {
         String title = InstructionFormatter.getCommentCharacter() + " Coprocessor setup\n";
 
         // Set up float coprocessor
-        string.append("MOVI a2, %s%n".formatted(FLOAT_COPROCESSOR)); // Select gloat coprocessor
+        string.append("MOVI a2, %s\n".formatted(FLOAT_COPROCESSOR)); // Select float coprocessor
         string.append("WSR a2, CPENABLE\n"); // Enable coprocessors with a2
         string.append("RSYNC"); // Confirm change with synchronization
 
