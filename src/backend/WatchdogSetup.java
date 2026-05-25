@@ -41,7 +41,7 @@ public class WatchdogSetup {
     }
 
     /**
-     * Create main 1 watchdog (MWDT0) setup instructions
+     * Create main 1 watchdog (MWDT1) setup instructions
      * Disabling watchdog
      * 
      * @return setup instructions
