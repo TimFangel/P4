@@ -37,6 +37,7 @@ setup {
         direction: output;
 
         // color as 0-360 and HSL as 0-100, 0-100, and 0-1
+        bool on = false;
         int color = 0;
         float hue = 100.0;  
         float saturation = 50.0; 
@@ -72,11 +73,11 @@ main {
         int counter = 0;
         while (counter < 10000) {
             if ((counter % 500) == 0) {
-                lamp.on = true;
+                light.on = true;
             } else {
-                lamp.on = false;
+                light.on = false;
             }
-            count = count + 1
+            counter = counter + 1;
         }
     }  
 }
