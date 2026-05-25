@@ -8,7 +8,7 @@ setup {
         interval: 1000;
         direction: output;
 
-        bool b = true;
+        bool on = false;
     }
 
     component y {

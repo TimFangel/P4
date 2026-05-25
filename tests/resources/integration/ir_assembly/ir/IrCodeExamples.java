@@ -117,7 +117,7 @@ public class IrCodeExamples {
         ifElseStatements.add(new IrInstruction(IrOperator.GOTO, null, null, new IrValue("MAIN", Type.LABEL)));
 
         // Function "one"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("one", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("one", Type.INT_T), null,
                 new IrValue("t0", Type.INT_T)));
         functionCalls
                 .add(new IrInstruction(IrOperator.ASS, new IrValue("2", Type.INT_T), null,
@@ -127,7 +127,7 @@ public class IrCodeExamples {
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("t2", Type.INT_T)));
 
         // Function "two"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("two", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("two", Type.INT_T), null,
                 new IrValue("t3", Type.FLOAT_T)));
         functionCalls.add(
                 new IrInstruction(IrOperator.ASS, new IrValue("3", Type.INT_T), null,
@@ -139,12 +139,12 @@ public class IrCodeExamples {
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("t6", Type.INT_T)));
 
         // Function "three"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("three", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("three", Type.INT_T), null,
                 new IrValue("t7", Type.BOOL_T)));
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("100", Type.INT_T)));
 
         // Function "four"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("four", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("four", Type.FLOAT_T), null,
                 new IrValue("t8", Type.INT_T)));
         functionCalls.add(new IrInstruction(IrOperator.ASS, new IrValue("2.0", Type.FLOAT_T), null,
                 new IrValue("t9", Type.FLOAT_T)));
@@ -155,7 +155,7 @@ public class IrCodeExamples {
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("t11", Type.FLOAT_T)));
 
         // Function "five"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("five", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("five", Type.FLOAT_T), null,
                 new IrValue("t12", Type.FLOAT_T)));
         functionCalls.add(new IrInstruction(IrOperator.ASS, new IrValue("3.0", Type.FLOAT_T), null,
                 new IrValue("t13", Type.FLOAT_T)));
@@ -164,22 +164,22 @@ public class IrCodeExamples {
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("t14", Type.FLOAT_T)));
 
         // Function "six"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("six", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("six", Type.FLOAT_T), null,
                 new IrValue("t15", Type.BOOL_T)));
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("100.0", Type.FLOAT_T)));
 
         // Function "seven"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("seven", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("seven", Type.BOOL_T), null,
                 new IrValue("t16", Type.INT_T)));
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("true", Type.BOOL_T)));
 
         // Function "eight"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("eight", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("eight", Type.BOOL_T), null,
                 new IrValue("t17", Type.FLOAT_T)));
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("true", Type.BOOL_T)));
 
         // Function "nine"
-        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("nine", Type.FUNCTION), null,
+        functionCalls.add(new IrInstruction(IrOperator.FUNC_INFO, new IrValue("nine", Type.BOOL_T), null,
                 new IrValue("t18", Type.BOOL_T)));
         functionCalls.add(new IrInstruction(IrOperator.RET, null, null, new IrValue("true", Type.BOOL_T)));
 

@@ -110,7 +110,10 @@ public class InstructionGenerator {
                     return comparisonProcessor.handleArithmeticComparison();
                 } else if (arg1.getType() == Type.F_REG) {
                     return comparisonProcessor.handleFloatComparisons();
-                } else {
+                } else if (arg1.getType() == Type.B_REG && (operator == IrOperator.EQ || operator == IrOperator.NEQ)) {
+                    return comparisonProcessor.handleBoolComparison();
+                }
+                else {
                     throw new RegisterException("Cannot do comparison operation on " + result.getType());
                 }
 

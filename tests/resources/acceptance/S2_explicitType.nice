@@ -3,7 +3,7 @@ functions {
 
 setup {
     component light {
-        port: 28;
+        port: 13;
         protocol: analog;
         interval: 1000;
         direction: output;
@@ -13,8 +13,11 @@ setup {
 }
 
 main {
-    int x = (int) 5.4;
-    float y = (float) 10 / (float) 4;
+    float lk = 5.4;
+    int x = (int) lk;
+    int s = 10;
+    int asd = 4;
+    float y = (float) (asd / s);
 
     bool a = x == 5;
     bool b = y == 2.5;
