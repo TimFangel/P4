@@ -10,11 +10,11 @@ setup {
         interval: 1000; 
         direction: output;
 
-        int setting = 0; 
+        int speed = 0; 
     }
 
     component thermometer {
-        port: 28; 
+        port: 32; 
         protocol: analog; 
         interval: 1000; 
         direction: input;

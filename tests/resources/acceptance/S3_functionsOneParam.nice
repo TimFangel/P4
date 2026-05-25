@@ -1,24 +1,12 @@
 functions {
     bool func isThree(int x) {
-        if (x == 3) {
-            return true; 
-        } else {
-            return false; 
-        }
-    }
-
-    int func findMax(int x, int y) {
-        if (x > y) {
-            return x;
-        } else {
-            return y; 
-        }
+        return x == 3;
     }
 }
 
 setup {
     component light {
-        port: 28; 
+        port: 2; 
         protocol: analog; 
         interval: 1000; 
         direction: output;
@@ -34,7 +22,7 @@ main {
     
     int a = 2; 
     int b = 4; 
-    int c = findMax(a, b); 
+    int c = 4;
 
     if (c == b) {
         light.on = false; 

@@ -13,7 +13,7 @@ setup {
 
     // Example of light sensor: https://esp32io.com/tutorials/esp32-light-sensor
     component lightSensor {
-        port: 16; 
+        port: 18; 
         protocol: analog; 
         interval: 1000; 
         direction: input;
@@ -22,7 +22,7 @@ setup {
     }
 
     component lamp {
-        port: 17; 
+        port: 19; 
         protocol: analog; 
         interval: 1000; 
         direction: input;

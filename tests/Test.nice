@@ -1,27 +1,33 @@
 functions {
+    bool func isThree(int x) {
+        if (x == 3) {
+            return true; 
+        }
+        return false
+    }
 }
 
 setup {
-    component x {
-        port: 2;
-        protocol: digital;
-        interval: 1000;
+    component light {
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
         direction: output;
 
-        bool b = true;
+        bool on = false;
     }
-
-    int i = 1;
-    bool v = true;
 }
 
 main {
-    i = i + 1;
+    if (isThree(3)) {
+        light.on = true; 
+    } 
     
-    if (i > 1000000) {
-        i = 0;
-        v = !v;
-        x.b = v;
+    int a = 2; 
+    int b = 4; 
+    int c = 4;
+
+    if (c == b) {
+        light.on = false; 
     }
-    
 }
