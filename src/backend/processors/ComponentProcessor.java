@@ -118,20 +118,17 @@ public class ComponentProcessor {
                 S32I a14, a15, 0
                 """.formatted(Integer.parseInt(result.getName())));
 
-        if (direction == DirectionType.OUTPUT) {
-            // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
-            addGpioFuncxOutSelReg(result.getName());
-            addLiteral("GPIO_FUNC%s_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
+        // GPIO_FUNCx_OUT_SEL literals (GPIO matrix/queue)
+        addGpioFuncxOutSelReg(result.getName());
+        addLiteral("GPIO_FUNC%s_OUT_SEL_CFG_VALUE".formatted(result.getName()), gpioFuncXOutSelCfg);
 
-            // Set GPIO matrix entry to direct output and therefore no queue
-            instructions.append("""
-                    MOVI a15, GPIO_FUNC%d_OUT_SEL_CFG_REG
-                    MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
-                    S32I a14, a15, 0
-                    """.formatted(Integer.parseInt(result.getName())));
-        } else {
-            // TODO:
-        }
+        // Set GPIO matrix entry to direct output and therefore no queue, or tur off for
+        // input
+        instructions.append("""
+                MOVI a15, GPIO_FUNC%d_OUT_SEL_CFG_REG
+                MOVI a14, GPIO_FUNC%<d_OUT_SEL_CFG_VALUE
+                S32I a14, a15, 0
+                """.formatted(Integer.parseInt(result.getName())));
 
         if (direction == DirectionType.OUTPUT) {
             // GPIO_PINx_PAD_DRIVER (default push/pull)
@@ -253,10 +250,10 @@ public class ComponentProcessor {
      */
     private int funDrvDefaultValue() {
         if (Integer.parseInt(result.getName()) > 33) {
-            return 0;
+            return 0; // 5 mA
         }
 
-        return 2;
+        return 2; // 20 mA
     }
 
     /**

@@ -3,7 +3,7 @@ functions {
 
 setup {
     component x {
-        port: 2;
+        port: 13;
         protocol: digital;
         interval: 1000;
         direction: output;
@@ -11,17 +11,29 @@ setup {
         bool b = true;
     }
 
+    component y {
+        port: 14;
+        protocol: digital;
+        interval: 1000;
+        direction: input;
+
+        bool b = true;
+    }
+
     int i = 1;
-    bool v = true;
 }
 
 main {
-    i = i + 1;
+
+    if (y.b) {
+        i = i + 1;
+    } else {
+        i = 0;
+        x.b = false;
+    }
     
     if (i > 1000000) {
         i = 0;
-        v = !v;
-        x.b = v;
+        x.b = true;
     }
-    
 }
