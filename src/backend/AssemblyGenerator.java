@@ -57,7 +57,7 @@ public class AssemblyGenerator {
                 if (block.getIsEntry()) {
                     writer.write("app_main:"); // Add program entry
                     writer.newLine();
-                    writer.write("entry a1, 16"); // Add stack entry
+                    writer.write("entry a1, 128"); // Add stack entry 128B
                     writer.newLine();
                     writer.write("rsil a15, 15"); // Disables default interrupts
                     writer.newLine();
