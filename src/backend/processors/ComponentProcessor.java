@@ -178,7 +178,7 @@ public class ComponentProcessor {
                 // Mask specified port and branch if high/true
                 instructions.append("""
                         MOVI a15, GPIO%d_IN_MASK
-                        BALL a14, a15, %d
+                        BALL a14, a15, %s
                         """.formatted(port, trueLabel));
 
                 // Clear(XORB) or set(ORBC) bit
