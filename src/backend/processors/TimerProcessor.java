@@ -14,7 +14,7 @@ public class TimerProcessor {
     }
 
     public static String writeSetup() {
-        // Configur Timer 0 in Group 0
+        // Configure Timer 0 in Group 0
         return """
                 MOVI a15, TIMG0_T0CONFIG_REG
                 MOVI a14, TIMG0_T0CONFIG_VALUE
