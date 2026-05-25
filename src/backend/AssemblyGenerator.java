@@ -53,7 +53,7 @@ public class AssemblyGenerator {
 
             for (BasicBlock block : cfg.getBlocks()) {
                 // Add entry label and coprocessor, and watchdog setup
-                if (cfg.getEntry().equals(block)) {
+                if (block.getIsEntry()) {
                     writer.write("app_main:");
                     writer.newLine();
 
