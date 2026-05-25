@@ -17,23 +17,16 @@ setup {
         interval: 1000; 
         direction: input;
 
-        bool on = false;  
+        bool on = false; 
+        bool broken = false; 
     }
-
-    component thermometer {
-        port: 15; 
-        protocol: analog; 
-        interval: 1000; 
-        direction: input;
-
-        float temperature = 0.0;  
-    }    
+   
 }
 
 main {
-    // while above 27 degrees, turn on fan
-    while (thermometer.temperature >= 27.0) {
-        fan.on = true; 
+    // while button 
+    while (button.on == true) {
+        button.broken = false; 
     } 
     
     // turn on fan if button is pressed, but turn off if not 
