@@ -1,0 +1,44 @@
+functions {
+}
+
+setup {
+    float targetTemp = 28.0; 
+
+    component fan {
+        port: 26; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        int setting = 0; 
+    }
+
+    component thermometer {
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: input;
+
+        float temperature = 0.0; 
+    }
+}
+
+main {
+    float difference = thermometer.temperature - targetTemp; 
+    
+    // if difference is negative, invert it
+    if(difference < 0.0){
+        difference = -difference; 
+    }
+
+    // if difference greater than 5 degrees, adjust lamp 
+    if (difference >= 5.0 ) {
+        // increase if temperature is greatest
+        if (thermometer.temperature > targetTemp) {
+            fan.speed = fan.speed + 1; 
+        // decrease if temperature is lowest 
+        } else if (thermometer.temperature <= targetTemp) {
+            fan.speed = fan.speed - 1; 
+        } 
+    }
+}
