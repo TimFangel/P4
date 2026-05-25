@@ -73,6 +73,10 @@ public class InstructionGenerator {
     }
 
     private boolean isRegister(String name) {
+        if (name == null) {
+            return false;
+        }
+
         return name.matches("^[abf]\\d+$");
     }
 
@@ -114,8 +118,7 @@ public class InstructionGenerator {
                     return comparisonProcessor.handleFloatComparisons();
                 } else if (arg1.getType() == Type.B_REG && (operator == IrOperator.EQ || operator == IrOperator.NEQ)) {
                     return comparisonProcessor.handleBoolComparison();
-                }
-                else {
+                } else {
                     throw new RegisterException("Cannot do comparison operation on " + result.getType());
                 }
 
