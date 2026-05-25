@@ -285,7 +285,7 @@ class IrGeneratorTest {
         Assertions.assertEquals("false", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
-        // Verify that function body contains 1 ir
+        // Verify that function body contains 0 ir
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
