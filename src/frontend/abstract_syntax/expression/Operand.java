@@ -10,7 +10,7 @@ import lombok.ToString;
 @Getter
 @Setter
 public final class Operand extends Expr {
-    Value value;
+    private Value value;
 
     public Operand(int lineNumber, Value value) {
         super(lineNumber);
