@@ -2,27 +2,38 @@ functions {
 }
 
 setup {
-    component light {
+    component x {
         port: 13;
-        protocol: analog;
+        protocol: digital;
         interval: 1000;
         direction: output;
 
         bool on = false;
     }
+
+    component y {
+        port: 14;
+        protocol: digital;
+        interval: 1000;
+        direction: input;
+
+        bool b = true;
+    }
+
+    int i = 1;
 }
 
 main {
-    float lk = 5.4;
-    int x = (int) lk;
-    int s = 10;
-    int asd = 4;
-    float y = (float) (asd / s);
 
-    bool a = x == 5;
-    bool b = y == 2.5;
-
-    if (a && b) {
-        light.on = true;
+    if (y.b) {
+        i = i + 1;
+    } else {
+        i = 0;
+        x.b = false;
+    }
+    
+    if (i > 1000000) {
+        i = 0;
+        x.b = true;
     }
 }
