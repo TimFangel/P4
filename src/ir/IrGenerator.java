@@ -205,10 +205,7 @@ public class IrGenerator {
                 }
 
                 // Generate assignment
-                IrValue value = generateImmutableAssignment(o);
-                IrValue temp = newTemp(value.getType());
-
-                return temp;
+                return generateImmutableAssignment(o);
             }
 
             // generate subexpression.
