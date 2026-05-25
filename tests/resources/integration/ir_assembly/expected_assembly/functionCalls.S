@@ -1,21 +1,8 @@
 # ESP-IDF compiler setup
 .section .text
 .global app_main
+.type app_main, @function
 .literal_position
-
-#Watchdog literals
-.set WDT_WRITE_KEY_VALUE 0x050D83AA1
-.set WDT_FEED_VALUE 0x800000000
-.set WDT_PRESCALAR_VALUE 0x00FF
-.set MWDT0_CONFIG 0x3FF5F048
-.set MWDT0_PRESCALAR 0x3FF5F04C
-.set MWDT0_FEED 0x3FF5F060
-.set MWDT0_PROTECT 0x3FF5F064
-.set MWDT0_CONFIG_VALUE 0x70011800
-.set RWDT_CONFIG 0x3FF4808C
-.set RWDT_FEED 0x3FF480A0
-.set RWDT_PROTECT 0x3FF480A4
-.set RWDT_CONFIG_VALUE 0xCC80
 
 .Lone:                   # FUNC one:; PARAM a2
 MOVI       a3,   2       # a3 := 2
@@ -38,8 +25,7 @@ MULL.S     f0,  f0,   f1 # f0 := f0 * f1
 RET                      # RET f0
 
 .Lfive:                  # FUNC five:; PARAM f0
-CONST16   a15, 16448     # f1 := 3.0
-CONST16   a15,   0       
+MOVI      a15, 1077936128# f1 := 3.0
 WFR        f1, a15       
 MULL.S     f0,  f1,   f0 # f0 := f1 * f0
 RET                      # RET f0
@@ -57,43 +43,65 @@ RET                      # RET true
 RET                      # RET true
 
 app_main:
+entry a1, 16
+rsil a15, 15
 #Main0 watchdog timer setup
 MOVI      a15,         MWDT0_PROTECT       # DISABLE write protection
 MOVI      a14,   WDT_WRITE_KEY_VALUE       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
 MOVI      a15,          MWDT0_CONFIG       # Configure watchdog
 MOVI      a14,    MWDT0_CONFIG_VALUE       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
 MOVI      a15,       MWDT0_PRESCALAR       
 MOVI      a14, MWDT0_PRESCALAR_VALUE       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
+MOVI      a15,      MWDT0_STAGE0_REG       
+MOVI      a14,    MWDT0_STAGE0_VALUE       
+S32I      a14,                   a15,    0 
 MOVI      a15,         MWDT0_PROTECT       # ENABLE write protection
 MOVI      a14,                     0       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
+
+#Main1 watchdog timer setup
+MOVI      a15,         MWDT1_PROTECT       # DISABLE write protection
+MOVI      a14,   WDT_WRITE_KEY_VALUE       
+S32I      a14,                   a15,    0 
+MOVI      a15,          MWDT1_CONFIG       # Configure watchdog
+MOVI      a14,    MWDT1_CONFIG_VALUE       
+S32I      a14,                   a15,    0 
+MOVI      a15,         MWDT1_PROTECT       # ENABLE write protection
+MOVI      a14,                     0       
+S32I      a14,                   a15,    0 
 
 #RTC watchdog timer setup
 MOVI      a15,          RWDT_PROTECT       # DISABLE write protection
 MOVI      a14,   WDT_WRITE_KEY_VALUE       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
 MOVI      a15,           RWDT_CONFIG       # Configure watchdog
 MOVI      a14,     RWDT_CONFIG_VALUE       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
 MOVI      a15,          RWDT_PROTECT       # ENABLE write protection
 MOVI      a14,                     0       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
 
 # Coprocessor setup
 MOVI       a2,   2       # Enable float coprocessor
 WSR        a2, CPENABLE  
 RSYNC                    
 
+MOVI      a15,       GPIO_ENABLE_REG       # Enable/disable outputs
+MOVI      a14,     GPIO_ENABLE_VALUE       
+S32I      a14,                   a15,    0 
+MOVI      a15,      GPIO_ENABLE1_REG       
+MOVI      a14,    GPIO_ENABLE1_VALUE       
+S32I      a14,                   a15,    0 
+
 .MAIN:                   # MAIN:
 MOVI       a2,   2       # a2 := CALL one, 2
 CALL0     .Lone          
 MOV        a2,  a2       
 MOV        a2,  a2       # a2 := a2
-CONST16   a15, 16448     # a2 := CALL two, 3.0
-CONST16   a15,   0       
+MOVI      a15, 1077936128# a2 := CALL two, 3.0
 WFR        f0, a15       
 CALL0     .Ltwo          
 MOV        a2,  a2       
@@ -106,24 +114,21 @@ MOVI       a2,   2       # f0 := CALL four, 2
 CALL0     .Lfour         
 MOV.S      f0,  f0       
 MOV.S      f0,  f0       # f0 := f0
-CONST16   a15, 16448     # f0 := CALL five, 3.0
-CONST16   a15,   0       
+MOVI      a15, 1077936128# f0 := CALL five, 3.0
 WFR        f0, a15       
 CALL0     .Lfive         
 MOV.S      f0,  f0       
 MOV.S      f0,  f0       # f0 := f0
 ORBC       b0,  b0,   b0 # f0 := CALL six, true
 CALL0     .Lsix          
-CONST16   a15, 17096     
-CONST16   a15,   0       
+MOVI      a15, 1120403456
 WFR        f0, a15       
 MOV.S      f0,  f0       # f0 := f0
 MOVI       a2,   2       # b0 := CALL seven, 2
 CALL0     .Lseven        
 ORBC       b0,  b0,   b0 
 ORB        b0,  b0,   b0 # b0 := b0
-CONST16   a15, 16448     # b0 := CALL eight, 3.0
-CONST16   a15,   0       
+MOVI      a15, 1077936128# b0 := CALL eight, 3.0
 WFR        f0, a15       
 CALL0     .Leight        
 ORBC       b0,  b0,   b0 
@@ -136,13 +141,38 @@ ORB        b0,  b0,   b0 # b0 := b0
 #Main0 watchdog timer feeding
 MOVI      a15,         MWDT0_PROTECT       # DISABLE write protection
 MOVI      a14,   WDT_WRITE_KEY_VALUE       
-S32I      a15,                   a14       
-MOVI      a15,        MWDT0_WDT_FEED       # Feed watchdog
+S32I      a14,                   a15,    0 
+MOVI      a15,            MWDT0_FEED       # Feed watchdog
 MOVI       a2,        WDT_FEED_VALUE       
-S32I      a15,                    a2       
+S32I       a2,                   a15,    0 
 MOVI      a15,         MWDT0_PROTECT       # ENABLE write protection
 MOVI      a14,                     0       
-S32I      a15,                   a14       
+S32I      a14,                   a15,    0 
 
 J         .MAIN          # GOTO MAIN
 
+#Watchdog literals
+.set WDT_WRITE_KEY_VALUE , 0x050D83AA1
+.set WDT_FEED_VALUE      , 0x1
+.set MWDT0_CONFIG        , 0x3FF5F048
+.set MWDT0_PRESCALAR     , 0x3FF5F04C
+.set MWDT0_PRESCALAR_VALUE, 0x1
+.set MWDT0_STAGE0_REG    , 0x3FF5F050
+.set MWDT0_STAGE0_VALUE  , 0x2EE0
+.set MWDT0_FEED          , 0x3FF5F060
+.set MWDT0_PROTECT       , 0x3FF5F064
+.set MWDT0_CONFIG_VALUE  , 0xE0022000
+.set MWDT1_CONFIG        , 0x3FF60048
+.set MWDT1_FEED          , 0x3FF60060
+.set MWDT1_PROTECT       , 0x3FF60064
+.set MWDT1_CONFIG_VALUE  , 0x0
+.set RWDT_CONFIG         , 0x3FF4808C
+.set RWDT_FEED           , 0x3FF480A0
+.set RWDT_PROTECT        , 0x3FF480A4
+.set RWDT_CONFIG_VALUE   , 0x0
+
+#GPIO literals
+.set GPIO_ENABLE1_REG    , 0x3FF4402C
+.set GPIO_ENABLE1_VALUE  , 0x0
+.set GPIO_ENABLE_REG     , 0x3FF44020
+.set GPIO_ENABLE_VALUE   , 0x0
