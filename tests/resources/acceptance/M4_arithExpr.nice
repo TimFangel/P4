@@ -1,0 +1,83 @@
+functions {
+}
+
+setup {
+    component buttonUp {
+        port: 13; 
+        protocol: digital; 
+        interval: 1000; 
+        direction: input;
+
+        bool on = false;  
+    }
+
+    component buttonDown {
+        port: 14; 
+        protocol: digital; 
+        interval: 1000; 
+        direction: input;
+
+        bool on = false;  
+    }
+
+    component heater {
+        port: 12; 
+        protocol: digital; 
+        interval: 5000; 
+        direction: output;
+
+        // 1 to 5
+        int setting = 0; 
+    }
+
+    component light {
+        port: 25; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        // color as 0-360 and HSL as 0-100, 0-100, and 0-1
+        bool on = false;
+        int color = 0;
+        float hue = 100.0;  
+        float saturation = 50.0; 
+        float lightness = 1.0;
+    }
+
+    component thermometer {
+        port: 26; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        float temperature = 0.0; 
+    }
+}
+
+main {
+    // Button is pressed and is not at full setting, turn up 
+    if (buttonUp.on && heater.setting < 5) {
+        heater.setting = heater.setting + 1; 
+    } 
+
+    // Button is pressed and is not at 0, turn down
+    if (buttonDown.on && heater.setting != 0) {
+        heater.setting = heater.setting - 1; 
+    } 
+
+    light.color = 120 - ((heater.setting - 1) * 120 / 40);
+
+    // If heater gets too hot, make lamp blink and turn off the heater
+    if (thermometer.temperature > 30.0) {
+        heater.setting = 0;
+        int counter = 0;
+        while (counter < 10000) {
+            if ((counter % 500) == 0) {
+                light.on = true;
+            } else {
+                light.on = false;
+            }
+            counter = counter + 1;
+        }
+    }  
+}

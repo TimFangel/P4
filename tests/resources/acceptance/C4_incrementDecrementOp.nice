@@ -1,0 +1,13 @@
+functions {
+}
+
+setup {
+}
+
+main {
+    int a = 10;
+    a++;
+
+    int b = 20;
+    b--;
+}

@@ -6,6 +6,9 @@ import frontend.symbol_table.VariableSymbol;
 import lombok.Getter;
 import lombok.ToString;
 
+/**
+ * Variable, function, and component identifiers.
+ */
 @Getter
 @ToString
 public final class VarExpr extends Expr {

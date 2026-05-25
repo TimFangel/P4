@@ -1,48 +1,33 @@
 functions {
-    int func one(int n) {
-        return 2 * n;
-    }
-    int func two(float n) {
-        return 3 * (int) n;
-    }
-    int func three(bool b) {
-        return 100;
-    }
-
-    float func four(int n) {
-        return 2.0 * (float) n;
-    }
-    float func five(float n) {
-        return 3.0 * n;
-    }
-    float func six(bool b) {
-        return 100.0;
-    }
-
-    bool func seven(int n) {    
-        return true;
-    }
-    bool func eight(float n) {    
-        return true;
-    }
-    bool func nine(bool b) {    
-        return true;
+    bool func isThree(int x) {
+        if (x == 3) {
+            return true; 
+        }
+        return false
     }
 }
 
 setup {
+    component light {
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
 }
 
 main {
-    int a = one(2);
-    int b = two(3.0);
-    int c = three(true);
+    if (isThree(3)) {
+        light.on = true; 
+    } 
+    
+    int a = 2; 
+    int b = 4; 
+    int c = 4;
 
-    float d = four(2);
-    float e = five(3.0);
-    float f = six(true);
-
-    bool g = seven(2);
-    bool h = eight(3.0);
-    bool i = nine(true);
+    if (c == b) {
+        light.on = false; 
+    }
 }

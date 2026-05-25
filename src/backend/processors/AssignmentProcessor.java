@@ -64,20 +64,8 @@ public class AssignmentProcessor {
             throw new RegisterException("Cannot use register for arithmetic operations " + result);
         }
 
-        if (imm >= -2048 && imm <= 2047) {
+        if (imm >= -2147483648 && imm <= 2147483647) {
             return "MOVI " + result + ", " + imm;
-        } else if (imm >= -2147483648 && imm <= 2147483647) {
-            String str = "";
-
-            // Split number in MSB and LSB by masking
-            int immLSB = imm & 0xffff;
-            int immMSB = (imm & 0xffff0000) >> 16;
-
-            // Move parts into result implicitly shifted
-            str += "CONST16 " + result + ", " + immMSB + "\n";
-            str += "CONST16 " + result + ", " + immLSB;
-
-            return str;
         } else {
             throw new IllegalArgumentException(
                     "Number out of bounds " + imm + ", must be between -2147483648 and 2147483647");

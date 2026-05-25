@@ -23,6 +23,7 @@ public class JumpProcessor {
         if (result.getType() != Type.LABEL) {
             throw new UnknownInstructionException("Expected a label but got: " + result.getType());
         }
+
         return "." + result.getName() + ":";
     }
 

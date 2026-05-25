@@ -1,0 +1,28 @@
+functions {
+}
+
+setup {
+    component light {
+        port: 2; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false; 
+    }
+
+    component button {
+        port: 5; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: input;
+
+        bool on = false;
+    }
+}
+
+main {
+    int x = 2;
+    float y = 10.5;
+    bool z = true;
+}

@@ -1,6 +1,7 @@
 package backend.util;
 
 public enum GPIORegister {
+    // ----- SETUP -----
     // IO_MUX_GPIOx_REG | IO MUX Registers
     IO_MUX_GPIO36_REG("0x3FF49004"),
     IO_MUX_GPIO37_REG("0x3FF49008"),
@@ -34,13 +35,26 @@ public enum GPIORegister {
     IO_MUX_GPIO23_REG("0x3FF4908C"),
 
     // GPIO_FUNCx_OUT_SEL base register
-    GPIO_FUNCX_OUT_SEL_CFG("0x3FF44130"),
+    GPIO_FUNCX_OUT_SEL_CFG("0x3FF44530"),
+
+    // GPIO_FUNCx_IN_SEL base register
+    GPIO_FUNCX_IN_SEL_CFG("0x3FF44130"),
 
     // GPIO_PINx_REG base register
     GPIO_PINX_REG("0x3FF44088"),
 
     // GPIO_PINx_REG default value with pull/push as driver
-    GPIO_PINX_VALUE("0x00000000");
+    GPIO_PINX_VALUE("0x00000000"),
+
+    // ----- READ/WRITE -----
+    // GPIO_IN_REG read digital input
+    GPIO_IN_REG("0x3FF4403C"),
+    GPIO_IN1_REG("0x3FF44040"),
+
+    GPIO_OUT_W1TS_REG("0x3FF44008"),
+    GPIO_OUT_W1TC_REG("0x3FF4400C"),
+    GPIO_OUT1_W1TS_REG("0x3FF44014"),
+    GPIO_OUT1_W1TC_REG("0x3FF44018");
 
     public final String value;
 

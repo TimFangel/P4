@@ -1,0 +1,21 @@
+functions {
+}
+
+setup {
+    component light {
+        port: 32; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
+}
+
+main {
+    int x = 3.4;
+
+    if (x == 3) {
+        light.on = true; 
+    }
+}
