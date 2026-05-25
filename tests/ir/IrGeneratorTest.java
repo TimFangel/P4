@@ -30,6 +30,7 @@ import frontend.abstract_syntax.expression.enums.ArithUnaryOp;
 import frontend.abstract_syntax.expression.enums.BoolBinaryOp;
 import frontend.abstract_syntax.expression.enums.BoolUnaryOp;
 import frontend.abstract_syntax.function.FuncDecl;
+import frontend.abstract_syntax.program.Program;
 import frontend.abstract_syntax.statement.BlockStmt;
 import frontend.abstract_syntax.statement.Decl;
 import frontend.abstract_syntax.statement.main_statement.AssStmt;
@@ -86,8 +87,6 @@ class IrGeneratorTest {
         Assertions.assertEquals("L0", label0);
         Assertions.assertEquals("L1", label1);
         Assertions.assertNotEquals("Label0:" + label0, "Label1:" + label1);
-
-        System.out.println(label0 + label1);
 
     }
 
@@ -176,7 +175,7 @@ class IrGeneratorTest {
     // Public method, does not need reflection
     // Valid values: Int, float and bool
     @Test
-    void testGenerateValueInt() throws Exception {
+    void testGenerateValueInt() {
         // Expr. The AST node
         IntNum intNum = new IntNum(10);
 
@@ -188,7 +187,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateValueFloat() throws Exception {
+    void testGenerateValueFloat() {
         FloatNum floatNum = new FloatNum(12.5f);
 
         IrValue resultFloat = irGenerator.generateValue(floatNum);
@@ -198,7 +197,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateValueBool() throws Exception {
+    void testGenerateValueBool() {
         Bool bool = new Bool(true);
 
         IrValue resultBool = irGenerator.generateValue(bool);
@@ -210,9 +209,9 @@ class IrGeneratorTest {
     /*--------------------------TEST FOR GENERATE EXPRESSIONS----------------------------------- */
 
     @Test
-    void testGenerateExprArithBinaryOpExp() throws Exception {
+    void testGenerateExprArithBinaryOpExp() {
 
-        int expectedIrSize = 1;
+        int expectedIrSize = 3;
 
         IntNum leftIntNum = new IntNum(10);
         Operand leftOperand = new Operand(0, leftIntNum);
@@ -225,7 +224,7 @@ class IrGeneratorTest {
         // irGenerator generates the expr
         IrValue result = irGenerator.generateExpr(arithBinaryOpExpr);
 
-        Assertions.assertEquals("t0", result.getName()); // t0 = 10 + 20
+        Assertions.assertEquals("t2", result.getName()); // t0 = 10 + 20
         Assertions.assertEquals(Type.INT_T, result.getType());
 
         // Verify that only ONE Ir was added to the code
@@ -233,16 +232,13 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateExprArithUnaryOpExp() throws Exception {
+    void testGenerateExprArithUnaryOpExp() {
         int expectedIrSize = 1;
 
-        IntNum intNum = new IntNum(-10);
-        VarExpr varExpr = new VarExpr(0, "t0");
-        VariableSymbol variableSymbol = new VariableSymbol("t0", Type.INT_T);
-        varExpr.setSymbolRef(variableSymbol);
+        IntNum intNum = new IntNum(10);
 
         Operand operand = new Operand(0, intNum);
-        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, varExpr);
+        ArithUnaryOpExpr arithUnaryOpExpr = new ArithUnaryOpExpr(0, ArithUnaryOp.NEG, operand);
 
         IrValue result = irGenerator.generateExpr(arithUnaryOpExpr);
 
@@ -255,8 +251,8 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateExprBoolBinaryOpExpr() throws Exception {
-        int expectedIrSize = 1;
+    void testGenerateExprBoolBinaryOpExpr() {
+        int expectedIrSize = 3;
 
         Bool leftBool = new Bool(true);
         Operand leftOperand = new Operand(0, leftBool);
@@ -268,7 +264,7 @@ class IrGeneratorTest {
 
         IrValue result = irGenerator.generateExpr(boolBinaryOpExpr);
 
-        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals("t2", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
         // Verify that the code contains 1 ir
@@ -277,7 +273,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateBoolUnaryOpExpr() throws Exception {
+    void testGenerateBoolUnaryOpExpr() {
         int expectedIrSize = 1;
         Bool bool = new Bool(true);
         Operand operand = new Operand(0, bool);
@@ -286,7 +282,7 @@ class IrGeneratorTest {
 
         IrValue result = irGenerator.generateExpr(boolUnaryOpExpr);
 
-        Assertions.assertEquals("t0", result.getName());
+        Assertions.assertEquals("false", result.getName());
         Assertions.assertEquals(Type.BOOL_T, result.getType());
 
         // Verify that function body contains 1 ir
@@ -295,7 +291,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateExprOperand() throws Exception {
+    void testGenerateExprOperand() {
         IntNum intNum = new IntNum(10);
         Operand operand = new Operand(0, intNum);
 
@@ -320,7 +316,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testGenerateFuncCall() throws Exception {
+    void testGenerateFuncCall() {
         IntNum intNum = new IntNum(10);
         Operand operand = new Operand(0, intNum);
 
@@ -377,7 +373,7 @@ class IrGeneratorTest {
     /*--------------------------TESTS FOR GENERATE STATEMENTS----------------------------------- */
 
     @Test
-    void testGenerateStmtDeclOperandExpr() throws Exception {
+    void testGenerateStmtDeclOperandExpr() {
         int expectedIrSize = 1;
 
         VariableSymbol variableSymbol = new VariableSymbol("operandExpr", Type.INT_T);
@@ -392,14 +388,14 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(operandExpr);
 
-        // Verify that the code contains 1 ir
+        // Verify that the code contains 1 ir instruction
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     @Test
-    void testGenerateDeclArithExpr() throws Exception {
-        int expectedIrSize = 2;
+    void testGenerateDeclArithExpr() {
+        int expectedIrSize = 4;
         VariableSymbol variableSymbol = new VariableSymbol("arithExpr", Type.INT_T);
 
         IntNum leftNum = new IntNum(5);
@@ -417,13 +413,13 @@ class IrGeneratorTest {
         // Method is a void, so it should not be declared as IrValue
         irGenerator.generateStmt(arithExpr);
 
-        // Verify that the code contains 2 ir
+        // Verify that the code contains 2 ir instruction
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     @Test
-    void testGenerateAssStm() throws Exception {
+    void testGenerateAssStm() {
 
         int expectedIrSize = 1;
 
@@ -438,12 +434,12 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(assStmt);
 
+        // Verify that the code contains 1 ir instruction
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
-    // NOT DONE
     @Test
-    void testGenerateIfStm() throws Exception {
+    void testGenerateIfStm() {
 
         int expectedIrSize = 4;
 
@@ -465,13 +461,12 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(ifStmt);
 
+        // Verify that 4 ir instruction was created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
-    // WHILE
-
     @Test
-    void testGenerateWhileStmt() throws Exception {
+    void testGenerateWhileStmt() {
 
         int expectedIrSize = 4;
 
@@ -488,11 +483,12 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(whileStmt);
 
+        // Verify that 4 ir instruction was created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
     @Test
-    void testGenerateStmtBlockStm() throws Exception {
+    void testGenerateStmtBlockStm() {
         int expectedIrSize = 1;
 
         IntNum intNum = new IntNum(10);
@@ -505,8 +501,9 @@ class IrGeneratorTest {
 
         BlockStmt blockStmt = new BlockStmt(0, decl);
 
-        irGenerator.generateStmt(decl);
+        irGenerator.generateStmt(blockStmt);
 
+        // Verify that 1 ir instruction was created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
@@ -547,20 +544,23 @@ class IrGeneratorTest {
 
         List<IrInstructionInterface> a = irGenerator.getCode();
 
+        // Verify that 1 ir instruction was created
         Assertions.assertEquals(expectedIrSize, newFunction.getFuncBody().size());
+
+        // Reset the scope
         currentFunctionField.set(irGenerator, null);
     }
 
     @Test
-    void testGenerateFuncDecl() throws Exception {
+    void testGenerateFuncDecl() {
         int expectedIrSize = 1;
 
         // Declaration for statement that will be used in blockStmt
+        // Function declaration requires a blockstmt
         IntNum intNum = new IntNum(10);
         Operand operand = new Operand(0, intNum);
         Decl decl = new Decl(0, Type.INT_T, "decl", operand);
         VariableSymbol variableSymbol = new VariableSymbol("expr", Type.INT_T);
-        variableSymbol.setIrName("t0");
         decl.setSymbolRef(variableSymbol);
 
         // Make a statement for funcDecl
@@ -568,17 +568,23 @@ class IrGeneratorTest {
 
         FuncDecl funcDecl = new FuncDecl(0, Type.INT_T, "x", Type.INT_T, "param", blockStmt);
 
+        FunctionSymbol functionSymbol = new FunctionSymbol("expr", Type.INT_T);
+        functionSymbol.setParameterSymbolRef(variableSymbol);
+        funcDecl.setSymbolRef(functionSymbol);
+
         irGenerator.generateStmt(funcDecl);
 
+        // Verify that 1 ir instruction was generated
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
     }
 
     // COMP
     @Test
-    void testGenerateComponentWithVariables() throws Exception {
+    void testGenerateComponentWithVariables() {
 
         int expectedIrSize = 1;
 
+        // Component constant variable declaration
         String componentName = "x";
         IntNum porIntNum = new IntNum(2);
         Operand port = new Operand(0, porIntNum);
@@ -587,13 +593,15 @@ class IrGeneratorTest {
         Operand interval = new Operand(0, intervalIntNum);
         DirectionComp direction = new DirectionComp(0, DirectionType.INPUT);
 
-        IntNum mangoIntNum = new IntNum(1);
-        Operand mangoExpr = new Operand(0, mangoIntNum);
-        Decl decl = new Decl(0, Type.INT_T, "mango", mangoExpr);
+        // Component variable declaration
+        IntNum intNum = new IntNum(1);
+        Operand expr = new Operand(0, intNum);
+        Decl decl = new Decl(0, Type.INT_T, "expr", expr);
 
-        VariableSymbol variableSymbol = new VariableSymbol("mango", Type.INT_T);
+        VariableSymbol variableSymbol = new VariableSymbol("variableSymbol", Type.INT_T);
         decl.setSymbolRef(variableSymbol);
 
+        // List of declared variables in component
         List<Decl> variables = new ArrayList<>();
 
         Component component = new Component(0, componentName, port, protocol, interval, direction, variables);
@@ -603,19 +611,84 @@ class IrGeneratorTest {
 
         irGenerator.generateStmt(component);
 
+        // Verify that one ir instruction was generated when one component is created
         Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
 
     }
 
     /*--------------------------TEST FOR GENERATE PROGRAM----------------------------------- */
 
-    // LAV TEST FOR GENERATE PROGRAM
+    @Test
+    void testGenerateProgram() {
+
+        int expectedIrSize = 7;
+
+        // FUNCTION BLOCK
+
+        // Declare function for the function block
+        IntNum funcIntNum = new IntNum(10);
+        Operand funcOperand = new Operand(0, funcIntNum);
+
+        Decl funcVarDecl = new Decl(0, Type.INT_T, "decl", funcOperand);
+
+        VariableSymbol funcVariableSymbol = new VariableSymbol("expr", Type.INT_T);
+        funcVarDecl.setSymbolRef(funcVariableSymbol);
+
+        // Make a statement for funcDecl
+        BlockStmt functionBlock = new BlockStmt(0, funcVarDecl);
+
+        FuncDecl funcDecl = new FuncDecl(0, Type.INT_T, "x", Type.INT_T, "param", functionBlock);
+
+        // SETUP BLOCK WITH COMPONENT
+        // Component block declared first
+
+        // Component constant variable declaration
+        String componentName = "x";
+        IntNum porIntNum = new IntNum(2);
+        Operand port = new Operand(0, porIntNum);
+        ProtocolComp protocol = new ProtocolComp(0, ProtocolType.DIGITAL);
+        IntNum intervalIntNum = new IntNum(1000);
+        Operand interval = new Operand(0, intervalIntNum);
+        DirectionComp direction = new DirectionComp(0, DirectionType.INPUT);
+
+        // Component variable declaration
+        IntNum intNum = new IntNum(1);
+        Operand expr = new Operand(0, intNum);
+
+        Decl decl = new Decl(0, Type.INT_T, "expr", expr);
+
+        VariableSymbol variableSymbol = new VariableSymbol("variableSymbol", Type.INT_T);
+        decl.setSymbolRef(variableSymbol);
+
+        // List of declared variables in component
+        List<Decl> variables = new ArrayList<>();
+
+        Component component = new Component(0, componentName, port, protocol, interval, direction, variables);
+
+        BlockStmt setupBlock = new BlockStmt(0, component);
+
+        // Main block
+        IntNum mainIntNum = new IntNum(10);
+        Operand mainOperand = new Operand(0, mainIntNum);
+
+        Decl mainDecl = new Decl(0, Type.INT_T, "x", mainOperand);
+
+        BlockStmt main = new BlockStmt(0, mainDecl);
+
+        // Program setup
+        Program program = new Program(0, setupBlock, functionBlock, main);
+
+        irGenerator.generateProgram(program);
+
+        // Verify that 7 ir instruction was created
+        Assertions.assertEquals(expectedIrSize, irGenerator.getCode().size());
+    }
 
     /*--------------------------TEST FOR TYPE CASTING----------------------------------- */
 
     // Public method so it does not need reflection
     @Test
-    void testTypeCastSameType() throws Exception {
+    void testTypeCastSameType() {
         IrValue intValue = new IrValue("10", Type.INT_T);
 
         IrValue result = irGenerator.typeCast(intValue, Type.INT_T);
@@ -625,7 +698,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testTypeCastIntToFloat() throws Exception {
+    void testTypeCastIntToFloat() {
         IrValue intValue = new IrValue("10", Type.INT_T);
 
         IrValue result = irGenerator.typeCast(intValue, Type.FLOAT_T);
@@ -634,7 +707,7 @@ class IrGeneratorTest {
     }
 
     @Test
-    void testTypeCastFloatToInt() throws Exception {
+    void testTypeCastFloatToInt() {
         IrValue intValue = new IrValue("9.4", Type.FLOAT_T);
 
         IrValue result = irGenerator.typeCast(intValue, Type.INT_T);

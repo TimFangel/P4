@@ -1,0 +1,42 @@
+functions {
+    bool func isThree(int x) {
+        if (x == 3) {
+            return true; 
+        } else {
+            return false; 
+        }
+    }
+
+    int func findMax(int x, int y) {
+        if (x > y) {
+            return x;
+        } else {
+            return y; 
+        }
+    }
+}
+
+setup {
+    component light {
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
+}
+
+main {
+    if (isThree(3)) {
+        light.on = true; 
+    } 
+    
+    int a = 2; 
+    int b = 4; 
+    int c = findMax(a, b); 
+
+    if (c == b) {
+        light.on = false; 
+    }
+}

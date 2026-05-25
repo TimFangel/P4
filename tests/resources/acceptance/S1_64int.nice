@@ -1,0 +1,21 @@
+functions {
+}
+
+setup {
+    component light {
+        port: 28; 
+        protocol: analog; 
+        interval: 1000; 
+        direction: output;
+
+        bool on = false;
+    }
+}
+
+main {
+    int x = 9223372036854775807; 
+
+    if (x == 9223372036854775807) {
+        light.on = true; 
+    }
+}

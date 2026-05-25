@@ -39,8 +39,7 @@ class IrAssemblyTest {
 
     // List of sets of IR instructions to translate to Assembly.
     List<String> instructionSetsToTest = List.of("emptyProgram", "basicArithmeticInstructions", "ifElseStatements",
-            "functionCalls",
-            "whileStatement");
+            "functionCalls", "whileStatement");
 
     @TestFactory
     Stream<DynamicTest> main() {
