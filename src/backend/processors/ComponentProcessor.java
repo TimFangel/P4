@@ -20,6 +20,7 @@ import exception.NonRegisterArgsException;
 public class ComponentProcessor {
     private static final HashMap<Integer, DirectionType> PORT_DIRECTIONS = new HashMap<>();
     private static final HashMap<String, String> LITERALS = new HashMap<>();
+    private static String timeReg = null;
     private IrValue result;
     private IrValue arg1;
     private IrValue arg2;
@@ -35,6 +36,11 @@ public class ComponentProcessor {
     public static void reset() {
         PORT_DIRECTIONS.clear();
         LITERALS.clear();
+        timeReg = null;
+    }
+
+    public static void setTimeReg(String reg) {
+        timeReg = reg;
     }
 
     /**

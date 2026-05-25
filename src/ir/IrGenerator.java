@@ -508,6 +508,7 @@ public class IrGenerator {
      * @param program NICE32 AST's root node.
      */
     public void generateProgram(Program program) {
+        boolean timeSet = false;
 
         // Generate functions
         generateStmt(program.getFunctions());
@@ -537,6 +538,13 @@ public class IrGenerator {
                 if (startVar == null) {
                     throw new NoSuchElementException("Could not read first variable in '" + comp.getName() + "'");
                 }
+
+                // Get time before first polling
+                if (!timeSet) {
+                    timeSet = true;
+                    createIR(new IrInstruction(IrOperator.GET_TIME, null, null, newTemp(Type.INT_T)));
+                }
+
                 // create IR depending on component direction
                 switch (comp.getDirection().getDirection()) {
                     case INPUT:

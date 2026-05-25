@@ -28,6 +28,7 @@ public class InstructionGenerator {
     TypeCastProcessor typeCastProcessor;
     FunctionProcessor functionProcessor;
     ComponentProcessor componentProcessor;
+    TimerProcessor timerProcessor;
 
     // Values
     private IrOperator operator;
@@ -53,6 +54,7 @@ public class InstructionGenerator {
         typeCastProcessor = new TypeCastProcessor(result, arg1, operator);
         functionProcessor = new FunctionProcessor(ARITH_SCRATCH_REG, result, arg1, arg2);
         componentProcessor = new ComponentProcessor(result, arg1, arg2, operator);
+        timerProcessor = new TimerProcessor(result);
     }
 
     private void updateTypes() {
@@ -158,6 +160,9 @@ public class InstructionGenerator {
 
             case FEED_WD:
                 return WatchdogSetup.writeMain0WatchdogFeed(result.getName());
+
+            case GET_TIME:
+                return timerProcessor.handleTimerRead();
 
             default:
                 throw new UnrecognizedOperatorException("Unrecognized Operator: " + operator);

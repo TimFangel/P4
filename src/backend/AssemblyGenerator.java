@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 
 import backend.processors.ComponentProcessor;
 import backend.processors.FunctionProcessor;
+import backend.processors.TimerProcessor;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
@@ -70,6 +71,9 @@ public class AssemblyGenerator {
 
                     writer.write(writeCoprocessorSetup());
                     writer.newLine();
+
+                    writer.write(TimerProcessor.writeSetup());
+                    writer.newLine();
                 }
 
                 // Write instructions
@@ -92,6 +96,8 @@ public class AssemblyGenerator {
             writer.write(WatchdogSetup.writeLiterals());
             writer.newLine();
             writer.write(ComponentProcessor.writeLiterals());
+            writer.newLine();
+            writer.write(TimerProcessor.writeLiterals());
         }
     }
 
