@@ -31,6 +31,8 @@ class IrAssemblyTest {
 
     // Base path used for files.
     static final Path basePath = Paths.get("tests", "resources", "integration", "ir_assembly");
+    static final Path expected = Paths.get("expected_assembly");
+    static final Path output = Paths.get("output");
 
     // Folder to put generated Assembly files.
     private static final String OUTPUT_DIR = Paths.get("tests", "resources", "integration", "ir_assembly", "output")
@@ -82,7 +84,7 @@ class IrAssemblyTest {
         List<String> expectedAssembly = new ArrayList<>();
 
         try {
-            br = new BufferedReader(new FileReader(basePath.toString() + "\\expected_assembly\\" + fileName + ".S"));
+            br = new BufferedReader(new FileReader(basePath.resolve(expected).resolve(fileName + ".S").toString()));
             String line = br.readLine();
 
             while (line != null) {
@@ -95,11 +97,13 @@ class IrAssemblyTest {
             e.printStackTrace();
         }
 
+        assertFalse(expectedAssembly.isEmpty());
+
         // Get all lines in the produced file and put them in a list.
         List<String> actualAssembly = new ArrayList<>();
 
         try {
-            br = new BufferedReader(new FileReader(basePath.toString() + "\\output\\" + fileName + ".S"));
+            br = new BufferedReader(new FileReader(basePath.resolve(output).resolve(fileName + ".S").toString()));
             String line = br.readLine();
 
             while (line != null) {
@@ -111,6 +115,8 @@ class IrAssemblyTest {
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        assertFalse(actualAssembly.isEmpty());
 
         // Both lists should be the same length/size.
         assertEquals(expectedAssembly.size(), actualAssembly.size());
