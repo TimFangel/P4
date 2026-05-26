@@ -621,7 +621,7 @@ class IrGeneratorTest {
     @Test
     void testGenerateProgram() {
 
-        int expectedIrSize = 8;
+        int expectedIrSize = 9;
 
         // FUNCTION BLOCK
 
