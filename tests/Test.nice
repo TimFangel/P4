@@ -5,7 +5,7 @@ setup {
     component x {
         port: 13;
         protocol: digital;
-        interval: 10;
+        interval: 1000;
         direction: output;
 
         bool b = false;
@@ -14,7 +14,7 @@ setup {
     component y {
         port: 14;
         protocol: digital;
-        interval: 10;
+        interval: 1000;
         direction: input;
 
         bool b = true;
