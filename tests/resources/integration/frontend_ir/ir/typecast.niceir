@@ -22,5 +22,6 @@ t12 := t0 * t9
 t13 := (INT_TO_FLOAT) t12
 t8 := t13
 GET_TIME t14
+t14 := t14
 FEED_WD t15
 GOTO MAIN

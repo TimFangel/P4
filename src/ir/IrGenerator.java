@@ -528,7 +528,8 @@ public class IrGenerator {
         generateStmt(program.getMain());
 
         // Get time before first polling
-        createIR(new IrInstruction(IrOperator.GET_TIME, null, null, newTemp(Type.INT_T)));
+        IrValue time = newTemp(Type.INT_T);
+        createIR(new IrInstruction(IrOperator.GET_TIME, null, null, time));
 
         // create polling for components
         List<IrInstructionInterface> temp = new ArrayList<>();
@@ -558,6 +559,9 @@ public class IrGenerator {
         }
         // add the temp list to code list.
         code.addAll(temp);
+
+        // add time ass because it must not be overwritten
+        createIR(new IrInstruction(IrOperator.ASS, time, null, time));
 
         // Add watchdog feed
         createIR(new IrInstruction(IrOperator.FEED_WD, null, null, newTemp(Type.INT_T)));

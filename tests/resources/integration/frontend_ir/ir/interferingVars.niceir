@@ -13,5 +13,6 @@ t6 := t5 + t2
 t7 := t6 + t3
 t4 := t7
 GET_TIME t8
+t8 := t8
 FEED_WD t9
 GOTO MAIN

@@ -28,5 +28,6 @@ MAIN:
 t20 := -t17
 t19 := t20
 GET_TIME t21
+t21 := t21
 FEED_WD t22
 GOTO MAIN

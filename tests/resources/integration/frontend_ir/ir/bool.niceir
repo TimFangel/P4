@@ -44,5 +44,6 @@ t27 := t28
 t30 := !t5
 t29 := t30
 GET_TIME t31
+t31 := t31
 FEED_WD t32
 GOTO MAIN

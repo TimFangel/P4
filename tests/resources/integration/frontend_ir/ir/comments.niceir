@@ -17,5 +17,6 @@ t6 := CALL syu, 67
 t5 := t6
 L0:
 GET_TIME t7
+t7 := t7
 FEED_WD t8
 GOTO MAIN
