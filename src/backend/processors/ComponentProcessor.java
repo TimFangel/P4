@@ -220,13 +220,13 @@ public class ComponentProcessor {
                     L32I a15, a1, %d
                 """.formatted(STACK_ADR.get(port)));
 
-        // Branch to end if time has not ran out
+        // Branch to end if time has not run out
         instructions.append("""
                 SUB a15, %s, a15
                 BLTZ a15, %s
                 """.formatted(timeReg, endLabel));
 
-        // Store new polling time in stack if it has ran out (interval + time)
+        // Store new polling time in stack if it has run out (interval + time)
         instructions.append("""
                     MOVI a15, %d
                     ADD a15, a15, %s

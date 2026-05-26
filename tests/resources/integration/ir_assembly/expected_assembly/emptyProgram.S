@@ -89,11 +89,9 @@ J         .MAIN          # GOTO MAIN
 .set MWDT0_PROTECT       , 0x3FF5F064
 .set MWDT0_CONFIG_VALUE  , 0xE0022000
 .set MWDT1_CONFIG        , 0x3FF60048
-.set MWDT1_FEED          , 0x3FF60060
 .set MWDT1_PROTECT       , 0x3FF60064
 .set MWDT1_CONFIG_VALUE  , 0x0
 .set RWDT_CONFIG         , 0x3FF4808C
-.set RWDT_FEED           , 0x3FF480A0
 .set RWDT_PROTECT        , 0x3FF480A4
 .set RWDT_CONFIG_VALUE   , 0x0
 
