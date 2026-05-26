@@ -123,9 +123,9 @@ public class ComparisonProcessor {
                 StringBuilder str = new StringBuilder();
 
                 // Equal comparison
-                str.append("OEQ.S " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName());
+                str.append("OEQ.S " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName() + "\n");
                 // Set bit in scratch register (x OR !x = true)
-                str.append("ORBC " + boolScratchReg + ", " + boolScratchReg + ", " + boolScratchReg + "");
+                str.append("ORBC " + boolScratchReg + ", " + boolScratchReg + ", " + boolScratchReg + "\n");
                 // NOT result
                 str.append("XORB " + result.getName() + ", " + result.getName() + ", " + boolScratchReg);
 
