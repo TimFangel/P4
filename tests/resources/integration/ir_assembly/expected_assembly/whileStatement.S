@@ -5,7 +5,7 @@
 .literal_position
 
 app_main:
-entry a1, 16
+entry a1, 128
 rsil a15, 15
 #Main0 watchdog timer setup
 MOVI      a15,         MWDT0_PROTECT       # DISABLE write protection
@@ -50,6 +50,10 @@ S32I      a14,                   a15,    0
 MOVI       a2,   2       # Enable float coprocessor
 WSR        a2, CPENABLE  
 RSYNC                    
+
+MOVI a15, TIMG0_T0CONFIG_REG
+MOVI a14, TIMG0_T0CONFIG_VALUE
+S32I a14, a15, 0
 
 MOVI       a2, 1000      # a2 := 1000
 
@@ -100,7 +104,7 @@ J         .MAIN          # GOTO MAIN
 .set MWDT0_PRESCALAR     , 0x3FF5F04C
 .set MWDT0_PRESCALAR_VALUE, 0x1
 .set MWDT0_STAGE0_REG    , 0x3FF5F050
-.set MWDT0_STAGE0_VALUE  , 0x2EE0
+.set MWDT0_STAGE0_VALUE  , 0x2FAF
 .set MWDT0_FEED          , 0x3FF5F060
 .set MWDT0_PROTECT       , 0x3FF5F064
 .set MWDT0_CONFIG_VALUE  , 0xE0022000
@@ -118,3 +122,10 @@ J         .MAIN          # GOTO MAIN
 .set GPIO_ENABLE1_VALUE  , 0x0
 .set GPIO_ENABLE_REG     , 0x3FF44020
 .set GPIO_ENABLE_VALUE   , 0x0
+
+#Timer literals
+.set TIMG0_T0CONFIG_REG  , 0x3FF5F000
+.set TIMG0_T0LO_REG      , 0x3FF5F004
+.set TIMG0_T0UPDATE_REG  , 0x3FF5F00C
+.set TIMG0_T0CONFIG_VALUE, 0xC00A0000
+.set TIMG0_T0UPDATE_VALUE, 0x1
