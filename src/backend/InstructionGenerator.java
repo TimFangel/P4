@@ -39,7 +39,7 @@ public class InstructionGenerator {
     /**
      * Reads ir instruction and initialize helper classes
      * 
-     * @param ii
+     * @param ii IR instruction to translate
      */
     public InstructionGenerator(IrInstruction ii) {
         this.operator = ii.getOperator();
