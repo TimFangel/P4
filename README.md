@@ -1,9 +1,11 @@
 # Running The Compiler
 
-## Write code in _Test.NICE_
-
 ### Generate the parser and scanner.
+This step should only be done once, unless the `.ATG` file is updated.
 Run: `java -jar src/frontend/coco/Coco.jar src/frontend/coco/NICE32.atg -package "frontend.coco"`
+
+### Write code in `Test.nice`
+Write your code in the `Test.nice` file.
 
 ### Run `main`
 Goto `Main.java` and run the code. Some output will only be printed in the terminal.
