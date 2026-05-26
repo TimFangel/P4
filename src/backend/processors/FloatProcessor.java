@@ -125,6 +125,6 @@ public class FloatProcessor {
         }
 
         // Create instruction with arguments
-        return "NEG.S" + " " + arg1.getName() + "," + result.getName();
+        return "NEG.S" + " " + result.getName() + ", " + arg1.getName();
     }
 }

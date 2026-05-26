@@ -78,7 +78,7 @@ public class ArithmeticProcessor {
         }
 
         // Create instruction with arguments
-        return "NEG" + " " + arg1.getName() + "," + result.getName();
+        return "NEG" + " " + result.getName() + ", " + arg1.getName();
 
     }
 }
