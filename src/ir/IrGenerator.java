@@ -196,15 +196,16 @@ public class IrGenerator {
         }
 
         if (expr instanceof ArithUnaryOpExpr unOp) {
-            // Generate assignment for immutables
+            // Generate assignment for immutables by negating value
             if (unOp.getExpr() instanceof Operand o) {
                 if (o.getValue() instanceof IntNum in) {
-                    return new IrValue("-" + String.valueOf(in.value()), Type.INT_T);
+                    o.setValue(new IntNum(-in.value()));
+                } else if (o.getValue() instanceof FloatNum fn) {
+                    o.setValue(new FloatNum(-fn.value()));
                 }
 
-                if (o.getValue() instanceof FloatNum fn) {
-                    return new IrValue("-" + String.valueOf(fn.value()), Type.FLOAT_T);
-                }
+                // Generate assignment
+                return generateImmutableAssignment(o);
             }
 
             // generate subexpression.
@@ -229,13 +230,11 @@ public class IrGenerator {
             // generate left and right subexpressions or immutable assignment.
             if (binOp.getExprLeft() instanceof Operand o) {
                 left = generateImmutableAssignment(o);
-                generateStmt(new AssStmt(o.getLineNumber(), left.getName(), o));
             } else {
                 left = generateExpr(binOp.getExprLeft());
             }
             if (binOp.getExprRight() instanceof Operand o) {
                 right = generateImmutableAssignment(o);
-                generateStmt(new AssStmt(o.getLineNumber(), right.getName(), o));
             } else {
                 right = generateExpr(binOp.getExprRight());
             }
@@ -528,6 +527,10 @@ public class IrGenerator {
         // Generate main
         generateStmt(program.getMain());
 
+        // Get time before first polling
+        IrValue time = newTemp(Type.INT_T);
+        createIR(new IrInstruction(IrOperator.GET_TIME, null, null, time));
+
         // create polling for components
         List<IrInstructionInterface> temp = new ArrayList<>();
         for (IrInstructionInterface c : code) {
@@ -537,6 +540,7 @@ public class IrGenerator {
                 if (startVar == null) {
                     throw new NoSuchElementException("Could not read first variable in '" + comp.getName() + "'");
                 }
+
                 // create IR depending on component direction
                 switch (comp.getDirection().getDirection()) {
                     case INPUT:
@@ -555,6 +559,9 @@ public class IrGenerator {
         }
         // add the temp list to code list.
         code.addAll(temp);
+
+        // add time ass because it must not be overwritten
+        createIR(new IrInstruction(IrOperator.ASS, time, null, time));
 
         // Add watchdog feed
         createIR(new IrInstruction(IrOperator.FEED_WD, null, null, newTemp(Type.INT_T)));

@@ -55,5 +55,7 @@ t30 := CALL bombe, t17
 t22 := t30
 GOTO L0
 L1:
-FEED_WD t31
+GET_TIME t31
+t31 := t31
+FEED_WD t32
 GOTO MAIN

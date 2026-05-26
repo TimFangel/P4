@@ -12,14 +12,14 @@ import backend.util.GPIORegister;
 import exception.ConfigurationException;
 import exception.InvalidOperatorException;
 import exception.NonRegisterArgsException;
-
-/* TODO:
- * if stmt
- */
+import exception.NonRegisterResultException;
+import exception.RegisterException;
 
 public class ComponentProcessor {
     private static final HashMap<Integer, DirectionType> PORT_DIRECTIONS = new HashMap<>();
     private static final HashMap<String, String> LITERALS = new HashMap<>();
+    private static String timeReg = "";
+    private static int stackOffset = 0;
     private IrValue result;
     private IrValue arg1;
     private IrValue arg2;
@@ -35,6 +35,12 @@ public class ComponentProcessor {
     public static void reset() {
         PORT_DIRECTIONS.clear();
         LITERALS.clear();
+        timeReg = "";
+        stackOffset = 0;
+    }
+
+    public static void setTimeReg(String reg) {
+        timeReg = reg;
     }
 
     /**
@@ -140,6 +146,14 @@ public class ComponentProcessor {
                     """.formatted(Integer.parseInt(result.getName())));
         }
 
+        // Add stack offset literal
+        addLiteral("GPIO%s_TIME_STACK_OFFSET".formatted(result.getName()), getNext4Bytes());
+        // Set time to 0 in stack
+        instructions.append("""
+                MOVI a15, 0
+                S32I a15, a1, GPIO%s_TIME_STACK_OFFSET
+                """.formatted(result.getName()));
+
         return instructions.toString();
     }
 
@@ -149,7 +163,16 @@ public class ComponentProcessor {
         String regSuffix = port < 32 ? "" : "1"; // A '1' is added to the register name for ports >31
 
         if (result.getType() != Type.B_REG) {
-            throw new NonRegisterArgsException("Cannot do digital R/W on non bool register got: " + result.getType());
+            throw new NonRegisterResultException("Cannot do digital R/W on non bool register got: " + result.getType());
+        }
+
+        if (arg1.getType() != Type.INT_T || arg2.getType() != Type.INT_T) {
+            throw new NonRegisterArgsException(
+                    "Cannot use non int for port and interval, got: " + arg1.getType() + ", " + arg2.getType());
+        }
+
+        if (timeReg.isBlank()) {
+            throw new RegisterException("Time register not found");
         }
 
         String title = (InstructionFormatter.getCommentCharacter() + " Port %d %s%n"
@@ -158,7 +181,23 @@ public class ComponentProcessor {
         String endLabel = AssemblyGenerator.newLabel();
         addLiteral("GPIO%d_IN_MASK".formatted(port), 1 << port % 32);
 
-        // TODO if stmt
+        // Load polling time
+        instructions.append("""
+                L32I a15, a1, GPIO%s_TIME_STACK_OFFSET
+                """.formatted(arg1.getName()));
+
+        // Branch to end if time has not ran out
+        instructions.append("""
+                SUB a15, %s, a15
+                BLTZ a15, %s
+                """.formatted(timeReg, endLabel));
+
+        // Store new polling time if it has ran out (interval + time)
+        instructions.append("""
+                MOVI a15, %d
+                ADD a15, a15, %s
+                S32I a15, a1, GPIO%s_TIME_STACK_OFFSET
+                """.formatted(Integer.parseInt(arg2.getName()), timeReg, arg1.getName()));
 
         switch (operator) {
             case COMPR:
@@ -220,7 +259,6 @@ public class ComponentProcessor {
                 instructions.toString(),
                 operator + " " + result.getName() + " " + arg1.getName() + " " + arg2.getName());
 
-        // # COMPR a2 2 1000
     }
 
     /**
@@ -332,5 +370,12 @@ public class ComponentProcessor {
         address += 0x4 * num;
 
         addLiteral("GPIO_PIN%d_REG".formatted(num), address);
+    }
+
+    private static int getNext4Bytes() {
+        int offset = stackOffset;
+        stackOffset += 4;
+
+        return offset;
     }
 }

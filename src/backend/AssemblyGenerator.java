@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 
 import backend.processors.ComponentProcessor;
 import backend.processors.FunctionProcessor;
+import backend.processors.TimerProcessor;
 import ir.IrInstruction;
 import ir.cfg.BasicBlock;
 import ir.cfg.ControlFlowGraph;
@@ -56,7 +57,7 @@ public class AssemblyGenerator {
                 if (block.getIsEntry()) {
                     writer.write("app_main:"); // Add program entry
                     writer.newLine();
-                    writer.write("entry a1, 16"); // Add stack entry
+                    writer.write("entry a1, 128"); // Add stack entry 128B
                     writer.newLine();
                     writer.write("rsil a15, 15"); // Disables default interrupts
                     writer.newLine();
@@ -69,6 +70,9 @@ public class AssemblyGenerator {
                     writer.newLine();
 
                     writer.write(writeCoprocessorSetup());
+                    writer.newLine();
+
+                    writer.write(TimerProcessor.writeSetup());
                     writer.newLine();
                 }
 
@@ -92,6 +96,8 @@ public class AssemblyGenerator {
             writer.write(WatchdogSetup.writeLiterals());
             writer.newLine();
             writer.write(ComponentProcessor.writeLiterals());
+            writer.newLine();
+            writer.write(TimerProcessor.writeLiterals());
         }
     }
 

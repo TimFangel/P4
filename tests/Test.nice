@@ -8,7 +8,7 @@ setup {
         interval: 1000;
         direction: output;
 
-        bool on = false;
+        bool b = false;
     }
 
     component y {
@@ -24,7 +24,6 @@ setup {
 }
 
 main {
-
     if (y.b) {
         i = i + 1;
     } else {

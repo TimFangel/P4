@@ -30,5 +30,7 @@ t13 := t0 + t12
 t0 := t13
 GOTO L0
 L1:
-FEED_WD t14
+GET_TIME t14
+t14 := t14
+FEED_WD t15
 GOTO MAIN

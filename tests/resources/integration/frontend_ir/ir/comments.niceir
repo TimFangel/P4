@@ -16,5 +16,7 @@ IF_FALSE t4 GOTO L0
 t6 := CALL syu, 67
 t5 := t6
 L0:
-FEED_WD t7
+GET_TIME t7
+t7 := t7
+FEED_WD t8
 GOTO MAIN

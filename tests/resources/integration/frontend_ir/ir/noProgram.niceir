@@ -4,5 +4,7 @@
 
 --- MAIN ---
 MAIN:
-FEED_WD t0
+GET_TIME t0
+t0 := t0
+FEED_WD t1
 GOTO MAIN
