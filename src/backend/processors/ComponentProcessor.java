@@ -148,7 +148,11 @@ public class ComponentProcessor {
                     """.formatted(Integer.parseInt(result.getName())));
         }
 
-        // Add stack offset literal
+        if (HEAP_ADR.containsKey(Integer.parseInt(result.getName()))) {
+            throw new ConfigurationException("Port heap offset already set: " + result.getName());
+        }
+
+        // Add stack offset
         HEAP_ADR.put(Integer.parseInt(result.getName()), getNext4Bytes());
         // Set time to 0 in stack
         instructions.append("""
@@ -175,6 +179,10 @@ public class ComponentProcessor {
 
         if (timeReg.isBlank()) {
             throw new RegisterException("Time register not found");
+        }
+
+        if (!HEAP_ADR.containsKey(port)) {
+            throw new ConfigurationException("Could not find Heap offset on port " + port);
         }
 
         String title = (InstructionFormatter.getCommentCharacter() + " Port %d %s%n"

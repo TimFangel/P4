@@ -11,7 +11,7 @@ public enum TimerRegister {
      * Enable: true
      * Increase: true
      * Auto reload: false
-     * Divider: 40.000 for ms
+     * Divider: 40 000 for ms
      * All alarm func...: false
      * Reserved
      */
