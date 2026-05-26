@@ -1,38 +1,43 @@
-Skriv kode i _Test.NICE_
+# Running The Compiler
 
-Generér parser og scanner når du står i _/my-app/src/frontend/coco_:
-`java -jar Coco.jar NICE32.atg -package "frontend.coco"`
+### Generate the parser and scanner.
+This step should only be done once, unless the `.ATG` file is updated.
+Run: `java -jar src/frontend/coco/Coco.jar src/frontend/coco/NICE32.atg -package "frontend.coco"`
 
-Kør `cd ../..` for at hoppe ud i _/my-app_
+### Write code in `Test.nice`
+Write your code in the `Test.nice` file.
 
-Kompilér java filer når du står i _/my-app_:
-`javac -d out src/frontend/Main.java src/frontend/abstract_syntax/*.java src/frontend/coco/*.java src/frontend/semantic_analysis/*.java src/frontend/symboltable/*.java`
+### Run `main`
+Goto `Main.java` and run the code. Some output will only be printed in the terminal.
 
-Kør main med input når du står i _/my-app_:
-`java -cp out frontend.Main src/Test.NICE`
 
-Nu burde du have fået spyttet et AST ud i tekstform i terminalen.
+### Find output files.
+Navigate to `/output`.
+`.niceir` contains the generated NICEIR before basic blocks and and the CFG has been made.
+`.S` contains the generated Xtensa Assembly, which can be made into binaries and flashed to the ESP32, as seen below.
 
 ---
+# Run your code on the ESP32
 
-# Flash with ESP-IDF
+## Flash with ESP-IDF
 
-#### Activating ESP-IDF
+Make sure Python and ESP-IDF is installed and set up on your computer.
+
+### Activating ESP-IDF
 
 In the esp-idf directory e.g. `~/esp-idf`
 
 Run: `. export.sh` (or its alias)
 
-#### Set target
+### Set target
+In the projects _output/_ directory
 
 Run: `idf.py set-target esp32` for ESP32
 
-#### Build
-
-In the projects _output/_ directory
+### Build
 
 Run: `idf.py build`
 
-#### Upload
+### Upload
 
 Run: `idf.py -p [PORT] flash monitor` e.g. `COM3`or `/dev/ttyUSB0`
