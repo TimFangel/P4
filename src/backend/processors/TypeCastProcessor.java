@@ -20,7 +20,7 @@ public class TypeCastProcessor {
     /**
      * Creates type cast instruction
      * 
-     * @return
+     * @return the generated type cast instruction string
      */
     public String handleCast() {
         if (operator == IrOperator.INT_TO_FLOAT) {
