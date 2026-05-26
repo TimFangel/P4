@@ -50,7 +50,7 @@ public class ComponentProcessor {
 
     /**
      * Creates all literals for GPIO_ENABLE_REG registers and
-     * return its setup instructions. This determins if a port
+     * return its setup instructions. This determines if a port
      * is OUTPUT (1) or INPUT (0)
      * 
      * @return final port setup instructions
