@@ -5,7 +5,7 @@ setup {
     component x {
         port: 13;
         protocol: digital;
-        interval: 1000;
+        interval: 10;
         direction: output;
 
         bool b = false;
@@ -14,7 +14,7 @@ setup {
     component y {
         port: 14;
         protocol: digital;
-        interval: 1000;
+        interval: 10;
         direction: input;
 
         bool b = true;
@@ -24,15 +24,16 @@ setup {
 }
 
 main {
-    if (y.b) {
-        i = i + 1;
-    } else {
-        i = 0;
-        x.b = false;
-    }
+    //if (y.b) {
+    //    i = i + 1;
+    //} else {
+    //    i = 0;
+    //    x.b = false;
+    //}
     
-    if (i > 1000000) {
-        i = 0;
-        x.b = true;
-    }
+    //if (i > 1000000) {
+    //    i = 0;
+    //    x.b = true;
+    //}
+    x.b = y.b;
 }

@@ -18,6 +18,7 @@ import exception.RegisterException;
 public class ComponentProcessor {
     private static final HashMap<Integer, DirectionType> PORT_DIRECTIONS = new HashMap<>();
     private static final HashMap<String, String> LITERALS = new HashMap<>();
+    private static final HashMap<Integer, Integer> HEAP_ADR = new HashMap<>();
     private static String timeReg = "";
     private static int stackOffset = 0;
     private IrValue result;
@@ -35,6 +36,7 @@ public class ComponentProcessor {
     public static void reset() {
         PORT_DIRECTIONS.clear();
         LITERALS.clear();
+        HEAP_ADR.clear();
         timeReg = "";
         stackOffset = 0;
     }
@@ -147,12 +149,12 @@ public class ComponentProcessor {
         }
 
         // Add stack offset literal
-        addLiteral("GPIO%s_TIME_STACK_OFFSET".formatted(result.getName()), getNext4Bytes());
+        HEAP_ADR.put(Integer.parseInt(result.getName()), getNext4Bytes());
         // Set time to 0 in stack
         instructions.append("""
                 MOVI a15, 0
-                S32I a15, a1, GPIO%s_TIME_STACK_OFFSET
-                """.formatted(result.getName()));
+                S32I a15, a1, %d
+                """.formatted(HEAP_ADR.get(Integer.parseInt(result.getName()))));
 
         return instructions.toString();
     }
@@ -183,8 +185,8 @@ public class ComponentProcessor {
 
         // Load polling time
         instructions.append("""
-                L32I a15, a1, GPIO%s_TIME_STACK_OFFSET
-                """.formatted(arg1.getName()));
+                    L32I a15, a1, %d
+                """.formatted(HEAP_ADR.get(port)));
 
         // Branch to end if time has not ran out
         instructions.append("""
@@ -194,10 +196,10 @@ public class ComponentProcessor {
 
         // Store new polling time if it has ran out (interval + time)
         instructions.append("""
-                MOVI a15, %d
-                ADD a15, a15, %s
-                S32I a15, a1, GPIO%s_TIME_STACK_OFFSET
-                """.formatted(Integer.parseInt(arg2.getName()), timeReg, arg1.getName()));
+                    MOVI a15, %d
+                    ADD a15, a15, %s
+                    S32I a15, a1, %d
+                """.formatted(Integer.parseInt(arg2.getName()), timeReg, HEAP_ADR.get(port)));
 
         switch (operator) {
             case COMPR:
