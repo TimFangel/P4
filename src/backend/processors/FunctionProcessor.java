@@ -22,21 +22,34 @@ public class FunctionProcessor {
         this.arithScratchReg = arithScratchReg;
     }
 
+    /**
+     * Reset static values
+     */
     public static void reset() {
         FUNCTION_REGISTRY.clear();
         lastFunctionDefinition = null;
     }
 
+    /**
+     * Create call instructions for a function
+     * 
+     * @return call instructions
+     */
     public String handleCall() {
+        // Type check
         if (arg2.getType() != Type.FUNCTION) {
             throw new RegisterException("Expected a function but got: " + arg2.getName());
         }
 
+        // Check if necessary function data exists
         if (!FUNCTION_REGISTRY.containsKey(arg2.getName())) {
             throw new IllegalArgumentException("Function identifier does not exist: " + arg2.getName());
         }
-        // Get function registry values
+
+        // Get function registry values (parameter, return)
         IrValue[] reg = FUNCTION_REGISTRY.get(arg2.getName());
+
+        // Check if return register is set
         if (reg[1] == null) {
             throw new IllegalStateException("Function '" + arg2.getName() + "' has no registered return value");
         }
@@ -45,7 +58,8 @@ public class FunctionProcessor {
         AssignmentProcessor parameterAssignmentProcessor = new AssignmentProcessor(arithScratchReg, reg[0], arg1);
         AssignmentProcessor returnAssignmentProcessor = new AssignmentProcessor(arithScratchReg, result, reg[1]);
 
-        // Create instructions
+        // Create instructions for moving arg1 into parameter, call the function,
+        // and moving the returned value into result
         return """
                 %s
                 CALL0 .L%s
@@ -54,34 +68,52 @@ public class FunctionProcessor {
                 returnAssignmentProcessor.handleAssignment());
     }
 
+    /**
+     * Create function definition instructions
+     * 
+     * @return function label instructions
+     */
     public String handleDefinition() {
+        // Type check
         if (arg1.getType() != Type.INT_T && arg1.getType() != Type.FLOAT_T && arg1.getType() != Type.BOOL_T) {
             throw new RegisterException("Expected a function type but got: " + arg1.getType());
         }
 
+        // Check if function is already defined
         if (FUNCTION_REGISTRY.containsKey(arg1.getName())) {
             throw new IllegalArgumentException("Function identifier already exists: " + arg1.getName());
         }
 
-        // Add parameter to registry
+        // Add function parameter to registry (identifier (arg1) as key)
         IrValue[] variables = { result, null };
         FUNCTION_REGISTRY.put(arg1.getName(), variables);
 
+        // Set name of function as current (used in return)
         setLastFunctionDefinition(arg1);
 
+        // Return function label
         return ".L" + arg1.getName() + ":";
     }
 
+    /**
+     * Add return variable register to last function definition
+     * 
+     * @param returnVar return variable register
+     */
     public static void addReturnVariable(IrValue returnVar) {
+        // Check if it is in a function
         if (lastFunctionDefinition == null) {
             throw new IllegalArgumentException("No function definition is active when registering a return value");
         }
 
         String functionName = lastFunctionDefinition.getName();
+
+        // Check if function is defined
         if (!FUNCTION_REGISTRY.containsKey(functionName)) {
             throw new IllegalArgumentException("Function identifier does not exist: " + functionName);
         }
 
+        // Add return register to function registry, only if not already set
         if (FUNCTION_REGISTRY.get(functionName)[1] == null) {
             // Add return to registry
             FUNCTION_REGISTRY.get(functionName)[1] = returnVar;

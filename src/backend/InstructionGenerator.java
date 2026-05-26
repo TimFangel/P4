@@ -36,6 +36,11 @@ public class InstructionGenerator {
     private IrValue arg2;
     private IrValue result;
 
+    /**
+     * Reads ir instruction and initialize helper classes
+     * 
+     * @param ii
+     */
     public InstructionGenerator(IrInstruction ii) {
         this.operator = ii.getOperator();
         this.arg1 = ii.getArg1();
@@ -57,6 +62,9 @@ public class InstructionGenerator {
         timerProcessor = new TimerProcessor(result);
     }
 
+    /**
+     * Converts all registers to the type x_REG where x is the register type
+     */
     private void updateTypes() {
         if (result != null && isRegister(result.getName())) {
             result.setType(toRegister(result.getType()));
@@ -72,6 +80,12 @@ public class InstructionGenerator {
 
     }
 
+    /**
+     * Checks if it is a register name
+     * 
+     * @param name to be checked
+     * @return true for register name, false otherwise
+     */
     private boolean isRegister(String name) {
         if (name == null) {
             return false;
@@ -80,6 +94,12 @@ public class InstructionGenerator {
         return name.matches("^[abf]\\d+$");
     }
 
+    /**
+     * Maps a value type to its corresponding register type
+     * 
+     * @param oldType type to map
+     * @return mapped type
+     */
     private Type toRegister(Type oldType) {
         switch (oldType) {
             case BOOL_T, B_REG:
@@ -94,6 +114,12 @@ public class InstructionGenerator {
         }
     }
 
+    /**
+     * Convert the ir instruction to assembly by calling the operators corresponding
+     * helper class
+     * 
+     * @return assembly instructions
+     */
     public String write() {
         switch (operator) {
             case ASS:

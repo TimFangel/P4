@@ -12,16 +12,38 @@ public final class InstructionFormatter {
         return COMMENT_CHARACTER;
     }
 
+    /**
+     * Format lines
+     * 
+     * @param str     new-line separated lines
+     * @param comment new-line separated comments
+     * @return formatted lines with comments
+     */
     public static String format(String str, String comment) {
         String[] commentArr = comment.split("\n");
         return format(str, commentArr, false);
     }
 
+    /**
+     * Format lines for long names
+     * 
+     * @param str     new-line separated lines
+     * @param comment new-line separated comments
+     * @return formatted lines with comments
+     */
     public static String formatLong(String str, String comment) {
         String[] commentArr = comment.split("\n");
         return format(str, commentArr, true);
     }
 
+    /**
+     * Format lines
+     * 
+     * @param str        new-line separated lines
+     * @param comments   array of comments
+     * @param longFormat true for long format
+     * @return formatted lines with comments
+     */
     public static String format(String str, String[] comments, boolean longFormat) {
         StringBuilder result = new StringBuilder();
 
@@ -32,7 +54,7 @@ public final class InstructionFormatter {
 
         String[] lines = str.split("\n");
 
-        // Write each line based on arg count
+        // Write each line with or without comment
         int i = 0;
         for (; i < lines.length; i++) {
             if (comments.length > i && !comments[i].isBlank()) {
@@ -42,27 +64,36 @@ public final class InstructionFormatter {
             }
         }
 
-        // Add extra comments
+        // Add excess comments
         for (; i < comments.length; i++) {
             if (comments[i].isBlank()) {
                 continue;
             }
 
             result.deleteCharAt(result.length() - 1); // Remove new line
-            result.append("; ").append(comments[i].strip()).append("\n"); // Add comment
+            result.append("; ").append(comments[i].strip()).append("\n"); // Add comment and new line
         }
 
         return result.toString();
     }
 
+    /**
+     * Format singular line/instruction
+     * 
+     * @param line       to format
+     * @param comment    to add
+     * @param longFormat if it uses long format
+     * @return formatted line with comment
+     */
     private static String formatString(String line, String comment, boolean longFormat) {
         int argLen = longFormat ? ARG_LEN + 18 : ARG_LEN;
-        // format: ins arg, arg, arg ; com
+        // format: ins arg, arg, arg ; comment
         String format = "%-" + INS_LEN + "s %" + ARG_LEN + "s %" + argLen + "s %" + ARG_LEN + "s %s";
 
         String com = "";
         StringBuilder newLine = new StringBuilder();
 
+        // Split strings by space
         String[] tokens = line.trim().split(" ");
 
         // Get comment if exists
@@ -87,7 +118,7 @@ public final class InstructionFormatter {
                 break;
         }
 
-        // Remove excess whitespaces
+        // Remove excess whitespaces before comment
         int commentStartIndex = INS_LEN + ARG_LEN * 2 + argLen + 4;
         while (newLine.length() > commentStartIndex && newLine.charAt(commentStartIndex) == ' ') {
             newLine.deleteCharAt(commentStartIndex);

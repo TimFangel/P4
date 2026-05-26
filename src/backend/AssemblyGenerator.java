@@ -27,8 +27,8 @@ public class AssemblyGenerator {
      * 
      * For instructions refer to
      * https://www.cadence.com/content/dam/cadence-www/global/en_US/documents/tools/silicon-solutions/compute-ip/isa-summary.pdf
-     * And for setup (watchdog, ports) refer to
-     * https://documentation.espressif.com/esp32_datasheet_en.pdf
+     * And for setup (watchdog, ports, timer) refer to
+     * https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf
      * 
      * @param cfg          Control Flow Graph
      * @param outputFolder root folder for output
@@ -53,7 +53,7 @@ public class AssemblyGenerator {
             writer.newLine();
 
             for (BasicBlock block : cfg.getBlocks()) {
-                // Add entry label and coprocessor, and watchdog setup
+                // Add entry label and setup for: watchdog, coprocessor, and timer
                 if (block.getIsEntry()) {
                     writer.write("app_main:"); // Add program entry
                     writer.newLine();
@@ -78,7 +78,7 @@ public class AssemblyGenerator {
 
                 // Write instructions
                 for (IrInstruction instr : block.getInstructions()) {
-                    // Handle final setup before MAIN
+                    // Handle final port setup before MAIN
                     if (instr.getOperator() == IrOperator.LABEL
                             && instr.getResult().getName().compareTo("MAIN") == 0) {
 
@@ -86,6 +86,7 @@ public class AssemblyGenerator {
                         writer.newLine();
                     }
 
+                    // Generate assembly for each ir instruction and format it
                     InstructionGenerator ig = new InstructionGenerator(instr);
                     writer.write(InstructionFormatter.format(ig.write(), instr.toString()));
                 }
@@ -93,6 +94,7 @@ public class AssemblyGenerator {
                 writer.newLine();
             }
 
+            // Write literals (constants)
             writer.write(WatchdogSetup.writeLiterals());
             writer.newLine();
             writer.write(ComponentProcessor.writeLiterals());
@@ -101,10 +103,20 @@ public class AssemblyGenerator {
         }
     }
 
+    /**
+     * Generates new label
+     * 
+     * @return unique label
+     */
     public static String newLabel() {
         return ".L0" + ++nextLabelNumber;
     }
 
+    /**
+     * Write header with information to the binary compiler (ESP-IDF)
+     * 
+     * @return header
+     */
     private String writeHeader() {
         StringBuilder string = new StringBuilder();
 
@@ -117,6 +129,11 @@ public class AssemblyGenerator {
         return string.toString();
     }
 
+    /**
+     * Setup for enabling the float coprocessor
+     * 
+     * @return coprocessor setup
+     */
     private String writeCoprocessorSetup() {
         StringBuilder string = new StringBuilder();
         String title = InstructionFormatter.getCommentCharacter() + " Coprocessor setup\n";

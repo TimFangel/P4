@@ -17,8 +17,9 @@ public class FloatProcessor {
     private IrValue arg1;
     private IrValue arg2;
     private IrOperator operator;
-    
-    public FloatProcessor(List<String> arithScratchRegs, IrValue result, IrValue arg1, IrValue arg2, IrOperator operator) {
+
+    public FloatProcessor(List<String> arithScratchRegs, IrValue result, IrValue arg1, IrValue arg2,
+            IrOperator operator) {
         this.arithScratchRegs = arithScratchRegs;
         this.result = result;
         this.arg1 = arg1;
@@ -26,17 +27,24 @@ public class FloatProcessor {
         this.operator = operator;
     }
 
+    /**
+     * Creates float binary expression
+     * 
+     * @return assembly expression
+     */
     public String handleExpression() {
         String str = "";
 
+        // Type check
         if (result.getType() != Type.F_REG) {
             throw new NonRegisterResultException("Cannot generate arithmetic expression for non-register result");
         }
-
         if (arg1.getType() != Type.F_REG || arg2.getType() != Type.F_REG) {
             throw new NonRegisterArgsException("Cannot generate arithmetic expression for non-register args");
         }
 
+        // Get opcode or return divide instructions
+        // Modulo not implemented
         switch (operator) {
             case ADD:
                 str += "ADD.S ";
@@ -55,17 +63,26 @@ public class FloatProcessor {
                 throw new InvalidOperatorException("Could not generate float expression for " + operator);
         }
 
+        // Add arguments to instruction
         str += result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
 
         return str;
     }
 
+    /**
+     * Creates float divide expression as algorithm
+     * 
+     * @return assembly expression
+     */
     private String divideFloat() {
+        // Check that scratch registers are not used as arguments
         if (arithScratchRegs.contains(result.getName()) || arithScratchRegs.contains(arg1.getName())
                 || arithScratchRegs.contains(arg2.getName())) {
             throw new InvalidRegisterException("Register f9-15 must be unused for float division");
         }
 
+        // Divide using the Newton-Raphson method
+        // Copied from manual and complies with IEEE 754
         return "DIV0.S f9, " + arg2.getName() + "\n" // .............. Divide: q = a/b with recip approximation
                 + "NEXP01.S f10, " + arg2.getName() + "\n" // ........ Negative and Narrow fully accurate divisor
                 + "CONST.S f11, 1\n" // .............................. Prepare for next instruction
@@ -93,15 +110,21 @@ public class FloatProcessor {
                 + "DIVN.S " + result.getName() + ", f15, f12\n"; // .. Third and final quotient is accurate
     }
 
+    /**
+     * Creates float negate expression
+     * 
+     * @return assembly expression
+     */
     public String handleNegation() {
+        // Type check
         if (result.getType() != Type.F_REG) {
             throw new NonRegisterResultException("Cannot generate float negation for non-register result");
         }
-
         if (arg1.getType() != Type.F_REG) {
             throw new NonRegisterArgsException("Cannot generate float negation for non-register args");
         }
 
+        // Create instruction with arguments
         return "NEG.S" + " " + arg1.getName() + "," + result.getName();
     }
 }

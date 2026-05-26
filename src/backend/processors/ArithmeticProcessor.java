@@ -12,7 +12,7 @@ public class ArithmeticProcessor {
     private IrValue arg1;
     private IrValue arg2;
     private IrOperator operator;
-    
+
     public ArithmeticProcessor(IrValue result, IrValue arg1, IrValue arg2, IrOperator operator) {
         this.result = result;
         this.arg1 = arg1;
@@ -20,17 +20,23 @@ public class ArithmeticProcessor {
         this.operator = operator;
     }
 
+    /**
+     * Creates arithmetic binary expression
+     * 
+     * @return assembly expression
+     */
     public String handleExpression() {
         String str = "";
 
+        // Type check
         if (result.getType() != Type.A_REG) {
             throw new NonRegisterResultException("Cannot generate arithmetic expression for non-register result");
         }
-
         if (arg1.getType() != Type.A_REG || arg2.getType() != Type.A_REG) {
             throw new NonRegisterArgsException("Cannot generate arithmetic expression for non-register args");
         }
 
+        // Get opcode
         switch (operator) {
             case ADD:
                 str += "ADD ";
@@ -51,20 +57,27 @@ public class ArithmeticProcessor {
                 throw new InvalidOperatorException("Could not generate arithmetic expression for " + operator);
         }
 
+        // Add arguments to instruction
         str += result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
 
         return str;
     }
 
+    /**
+     * Creates arithmetic negate expression
+     * 
+     * @return assembly expression
+     */
     public String handleNegation() {
+        // Type check
         if (result.getType() != Type.A_REG) {
             throw new NonRegisterResultException("Cannot generate arithmetic negation for non-register result");
         }
-
         if (arg1.getType() != Type.A_REG) {
             throw new NonRegisterArgsException("Cannot generate arithmetic negation for non-register args");
         }
 
+        // Create instruction with arguments
         return "NEG" + " " + arg1.getName() + "," + result.getName();
 
     }

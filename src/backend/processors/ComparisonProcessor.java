@@ -26,43 +26,69 @@ public class ComparisonProcessor {
         this.operator = operator;
     }
 
+    /**
+     * Creates logical (boolean) comparison instruction
+     * 
+     * @return comparison instruction
+     */
     public String handleLogicalComparison() {
+        // Type check
         if (result.getType() != Type.B_REG || arg1.getType() != Type.B_REG || arg2.getType() != Type.B_REG) {
             throw new NonRegisterArgsException("Cannot generate logical comparison for non-register args or result");
         }
 
+        // Selects comparison
         switch (operator) {
             case AND:
+                // Binary AND
                 return "ANDB " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
             case OR:
+                // Binary OR
                 return "ORB " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
             default:
                 throw new InvalidOperatorException("Could not generate logical comparison for " + operator);
         }
     }
 
+    /**
+     * Creates boolean comparison
+     * 
+     * @return comparison instruction
+     */
     public String handleBoolComparison() {
+        // Type check
         if (result.getType() != Type.B_REG) {
             throw new NonRegisterResultException("Cannot generate boolean expression for non-register result");
         }
         if (arg1.getType() != Type.B_REG || arg2.getType() != Type.B_REG) {
             throw new NonRegisterArgsException("Cannot generate boolean expression for non-register args");
         }
+
+        // Select comparison
         switch (operator) {
-            case EQ: 
+            case EQ:
+                // Binary XOR combined with a NOT (!(x XOR y) = true, x = y)
+                // see BooleanProcessor.handleNot
                 return """
                         XORB %s, %s, %s
-                        ORBC %s, %<s, %<s 
+                        ORBC %s, %<s, %<s
                         XORB %1$s, %4$s, %1$s
                         """.formatted(result.getName(), arg1.getName(), arg2.getName(), boolScratchReg);
-            case NEQ: 
+            case NEQ:
+                // Binary XOR (x XOR y = true, x != y)
                 return """
                         XORB %s, %s, %s
                         """.formatted(result.getName(), arg1.getName(), arg2.getName());
-            default: throw new RegisterException("Cannot do comparison operation on " + result.getType());
+            default:
+                throw new RegisterException("Cannot do comparison operation on " + result.getType());
         }
     }
 
+    /**
+     * Creates float comparison
+     * 
+     * @return comparison instructions
+     */
     public String handleFloatComparisons() {
 
         if (result.getType() != Type.B_REG) {
@@ -73,13 +99,15 @@ public class ComparisonProcessor {
             throw new NonRegisterArgsException("Cannot generate boolean expression for non-register args");
         }
 
-        // Use idioms to get instruction as a > b = b < a and a >= b = b <= a
+        // Return comparison instruction and flip arguments because of idioms
         switch (operator) {
             case GT:
+                // Use idioms (a > b = b < a)
                 switchArgs();
             case LT:
                 return "OLT.S " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
             case GEQ:
+                // Use idioms (a >= b = b <= a)
                 switchArgs();
             case LEQ:
                 return "OLE.S " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName();
@@ -91,11 +119,16 @@ public class ComparisonProcessor {
                             "Register " + boolScratchReg + " must be unused for extended immediate assignments");
                 }
 
-                // Calculate Equal and negate result
+                // Calculate Equal and then not result to get not equal
                 StringBuilder str = new StringBuilder();
+
+                // Equal comparison
                 str.append("OEQ.S " + result.getName() + ", " + arg1.getName() + ", " + arg2.getName());
+                // Set bit in scratch register (x OR !x = true)
                 str.append("ORBC " + boolScratchReg + ", " + boolScratchReg + ", " + boolScratchReg + "");
+                // NOT result
                 str.append("XORB " + result.getName() + ", " + result.getName() + ", " + boolScratchReg);
+
                 return str.toString();
             default:
                 throw new InvalidOperatorException("Could not generate boolean expression for " + operator);
@@ -103,6 +136,11 @@ public class ComparisonProcessor {
 
     }
 
+    /**
+     * Creates arithmetic comparison using if else branch with else first
+     * 
+     * @return comparison instructions
+     */
     public String handleArithmeticComparison() {
         if (result.getType() != Type.B_REG) {
             throw new NonRegisterResultException("Cannot generate arithmetic expression for non-register result");
@@ -113,17 +151,19 @@ public class ComparisonProcessor {
         }
 
         final String trueLabel = AssemblyGenerator.newLabel();
-        final String falseLabel = AssemblyGenerator.newLabel();
+        final String endLabel = AssemblyGenerator.newLabel();
         StringBuilder str = new StringBuilder();
 
-        // Use idioms to get instruction as a > b = b < a and a >= b = b <= a
+        // Get comparison opcode and flip arguments because of idioms
         switch (operator) {
             case LEQ:
+                // Use idioms (a <= b = b >= a)
                 switchArgs();
             case GEQ:
                 str.append("BGE ");
                 break;
             case GT:
+                // Use idioms (a > b = b < a)
                 switchArgs();
             case LT:
                 str.append("BLT ");
@@ -138,20 +178,31 @@ public class ComparisonProcessor {
                 throw new InvalidOperatorException("Could not generate boolean expression for " + operator);
         }
 
+        // Sets boolean to true (x OR !x = true)
         final String setBit = "ORBC " + result.getName() + ", " + result.getName() + ", " + result.getName();
+        // Sets boolean to false (x XOR x = false)
         final String clearBit = "XORB " + result.getName() + ", " + result.getName() + ", " + result.getName();
 
-        // Generate if else branch which sets (if true) or clears bit (if false)
+        // Generate if else branch which sets bit (if true) or clears bit (if false)
+        // Add arguments to branch to trueLabel if x
         str.append(arg1.getName() + ", " + arg2.getName() + ", " + trueLabel + "\n");
+        // Result is false for non-jump on branching
         str.append(clearBit + "\n");
-        str.append("J " + falseLabel + "\n");
+        // Jump to end
+        str.append("J " + endLabel + "\n");
+        // Jumps to this if result/branching is true
         str.append(trueLabel + ":\n");
+        // Set result to true
         str.append(setBit + "\n");
-        str.append(falseLabel + ":\n");
+        // End label
+        str.append(endLabel + ":\n");
 
         return str.toString();
     }
 
+    /**
+     * Switches arguments (but not result)
+     */
     private void switchArgs() {
         IrValue temp = arg1;
         arg1 = arg2;
