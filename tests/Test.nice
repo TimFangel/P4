@@ -24,15 +24,16 @@ setup {
 }
 
 main {
-    if (y.b) {
-        i = i + 1;
-    } else {
-        i = 0;
-        x.b = false;
-    }
+    //if (y.b) {
+    //    i = i + 1;
+    //} else {
+    //    i = 0;
+    //    x.b = false;
+    //}
     
-    if (i > 1000000) {
-        i = 0;
-        x.b = true;
-    }
+    //if (i > 1000000) {
+    //    i = 0;
+    //    x.b = true;
+    //}
+    x.b = y.b;
 }

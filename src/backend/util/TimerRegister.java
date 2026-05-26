@@ -11,11 +11,11 @@ public enum TimerRegister {
      * Enable: true
      * Increase: true
      * Auto reload: false
-     * Divider:
+     * Divider: 40 000 for ms
      * All alarm func...: false
      * Reserved
      */
-    TIMG0_T0CONFIG_VALUE(0b1_1_0_0000000001010000_0_0_0_0000000000),
+    TIMG0_T0CONFIG_VALUE(0b1_1_0_1001110001000000_0_0_0_0000000000),
     TIMG0_T0UPDATE_VALUE(1); // Any value
 
     public final String value;
