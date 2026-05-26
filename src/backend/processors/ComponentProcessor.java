@@ -203,7 +203,7 @@ public class ComponentProcessor {
             throw new RegisterException("Time register not found");
         }
         if (!STACK_ADR.containsKey(port)) {
-            throw new ConfigurationException("Could not find Heap offset on port " + port);
+            throw new ConfigurationException("Could not find stack offset on port " + port);
         }
 
         // Create title and labels
