@@ -10,10 +10,16 @@ public class WatchdogSetup {
     private WatchdogSetup() {
     }
 
+    /**
+     * Write watchdog literals (constants)
+     * 
+     * @return literals as instructions
+     */
     public static String writeLiterals() {
         StringBuilder instructions = new StringBuilder();
         instructions.append(InstructionFormatter.getCommentCharacter() + "Watchdog literals\n");
 
+        // For each literal
         for (WatchdogRegister literal : WatchdogRegister.values()) {
             instructions.append(".set %-20s, %s%n".formatted(literal.name(), literal.value));
         }
@@ -24,12 +30,13 @@ public class WatchdogSetup {
     /**
      * Create main 0 watchdog (MWDT0) setup instructions
      * Enabling watchdog for system reset after:
-     * 10 seconds
+     * 10 seconds (if not fed)
      * 
      * @return setup instructions
      */
     public static String writeMain0WatchdogSetup() {
         StringBuilder instructions = new StringBuilder();
+        // Title
         instructions.append(InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer setup\n");
 
         // Setup instruction sequence
@@ -48,6 +55,7 @@ public class WatchdogSetup {
      */
     public static String writeMain1WatchdogSetup() {
         StringBuilder instructions = new StringBuilder();
+        // Title
         instructions.append(InstructionFormatter.getCommentCharacter() + "Main1 watchdog timer setup\n");
 
         // Setup instruction sequence
@@ -66,6 +74,7 @@ public class WatchdogSetup {
      */
     public static String writeRTCWatchdogSetup() {
         StringBuilder instructions = new StringBuilder();
+        // Title
         instructions.append(InstructionFormatter.getCommentCharacter() + "RTC watchdog timer setup\n");
 
         // Setup instruction sequence
@@ -83,6 +92,7 @@ public class WatchdogSetup {
      */
     public static String writeMain0WatchdogFeed(String register) {
         StringBuilder instructions = new StringBuilder();
+        // Title
         instructions.append("\n" + InstructionFormatter.getCommentCharacter() + "Main0 watchdog timer feeding\n");
 
         // Setup instruction sequence
@@ -105,7 +115,7 @@ public class WatchdogSetup {
             throw new RegisterException("Cannot use register a15");
         }
 
-        // Feed watchdog
+        // Feed watchdog by writing to the FEED register
         String instructions = """
                 MOVI a15, %s_FEED
                 MOVI %s, WDT_FEED_VALUE
@@ -128,7 +138,7 @@ public class WatchdogSetup {
             throw new RegisterException("Cannot use register a15");
         }
 
-        // Write key for disable and 0 for enable
+        // Write "write key" to disable and 0 to enable protection
         String key = setState == WriteProtectionState.DISABLE ? "WDT_WRITE_KEY_VALUE" : "0";
 
         // Write key to protection register address

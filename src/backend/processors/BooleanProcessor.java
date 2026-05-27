@@ -18,21 +18,31 @@ public class BooleanProcessor {
         this.arg1 = arg1;
     }
 
+    /**
+     * Creates boolean not instructions
+     * 
+     * @return not instructions
+     */
     public String handleNot() {
+        // Type check
         if (result.getType() != Type.B_REG) {
             throw new NonRegisterResultException("Cannot generate bool expression for non-register result");
         }
-
         if (arg1.getType() != Type.B_REG) {
             throw new NonRegisterArgsException("Cannot generate bool expression for non-register args");
         }
 
+        // Check scratch register availability
         if (result.getName().compareTo(boolScratchReg) == 0) {
-            throw new InvalidRegisterException("Register " + boolScratchReg + " must be unused for extended immediate assignments");
+            throw new InvalidRegisterException(
+                    "Register " + boolScratchReg + " must be unused for extended immediate assignments");
         }
 
-        String str = "ORBC " + boolScratchReg + ", " + boolScratchReg + ", " + boolScratchReg + " \n"; // Set bit
-        str += "XORB " + result.getName() + ", " + boolScratchReg + ", " + arg1.getName(); // Negate with XOR
+        // Set bit in scratch register (x OR !x = true)
+        String str = "ORBC " + boolScratchReg + ", " + boolScratchReg + ", " + boolScratchReg + " \n";
+        // Negate with XOR (x XOR true = !x)
+        str += "XORB " + result.getName() + ", " + boolScratchReg + ", " + arg1.getName();
+
         return str;
     }
 }

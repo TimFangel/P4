@@ -13,8 +13,13 @@ public class TimerProcessor {
         this.result = result;
     }
 
+    /**
+     * Create Timer 0 in Group 0 setup instructions
+     * 
+     * @return setup instructions
+     */
     public static String writeSetup() {
-        // Configure Timer 0 in Group 0
+        // Configure Timer 0 in Group 0 by writing to its register
         return """
                 MOVI a15, TIMG0_T0CONFIG_REG
                 MOVI a14, TIMG0_T0CONFIG_VALUE
@@ -22,10 +27,17 @@ public class TimerProcessor {
                 """;
     }
 
+    /**
+     * Write timer literals (constants)
+     * 
+     * @return literals as instructions
+     */
     public static String writeLiterals() {
         StringBuilder instructions = new StringBuilder();
+        // Title
         instructions.append(InstructionFormatter.getCommentCharacter() + "Timer literals\n");
 
+        // For each literal
         for (TimerRegister literal : TimerRegister.values()) {
             instructions.append(".set %-20s, %s%n".formatted(literal.name(), literal.value));
         }
@@ -33,15 +45,22 @@ public class TimerProcessor {
         return instructions.toString();
     }
 
+    /**
+     * Create instructions to read timer value
+     * 
+     * @return read instructions
+     */
     public String handleTimerRead() {
+        // Type check
         if (result.getType() != Type.A_REG) {
             throw new NonRegisterResultException(
                     "Can only write time to arithmetic register but got " + result.getType());
         }
 
+        // Add register to component processor
         ComponentProcessor.setTimeReg(result.getName());
 
-        // Update timer value and read it
+        // Instructions for updating timer value and reading it
         return """
                 MOVI a15, TIMG0_T0UPDATE_REG
                 MOVI %s, TIMG0_T0UPDATE_VALUE

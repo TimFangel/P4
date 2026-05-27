@@ -17,10 +17,20 @@ public class DirectorySetup {
     private DirectorySetup() {
     }
 
+    /**
+     * Delete folder and all its content recursively
+     * 
+     * @param folder folder as a path
+     */
     public static void deleteDirectory(String folder) {
         deleteDirectory(new File(folder));
     }
 
+    /**
+     * Delete folder and all its content recursively
+     * 
+     * @param file folder as a file
+     */
     public static void deleteDirectory(File file) {
         if (!file.exists()) {
             return;
@@ -28,6 +38,7 @@ public class DirectorySetup {
 
         if (file.isDirectory()) {
             File[] subfiles = file.listFiles();
+
             if (subfiles == null) {
                 throw new DirectoryException("Could not list directory contents: " + file.getAbsolutePath());
             }
@@ -44,6 +55,14 @@ public class DirectorySetup {
         }
     }
 
+    /**
+     * Sets up the output folder including the 2 cmake files
+     * 
+     * @param outputFolder path for root folder of output
+     * @param mainFolder   path for program (sub-)folder
+     * @param name         project/file name
+     * @throws IOException
+     */
     public static void create(String outputFolder, String mainFolder, String name) throws IOException {
         createProjectSetup(outputFolder, name);
         createMainSetup(outputFolder, mainFolder, name);
@@ -52,8 +71,8 @@ public class DirectorySetup {
     /**
      * Creates setup of project for ESP-IDF
      * 
-     * @param outputFolder path of output folder
-     * @param name         of file
+     * @param outputFolder path for output folder
+     * @param name         project/file name
      * @throws IOException
      */
     private static void createProjectSetup(String outputFolder, String name) throws IOException {
@@ -69,6 +88,7 @@ public class DirectorySetup {
             writer.newLine();
             writer.newLine();
 
+            // Include ESP-IDF tools
             writer.write("include($ENV{IDF_PATH}/tools/cmake/project.cmake)");
             writer.newLine();
 
@@ -80,9 +100,9 @@ public class DirectorySetup {
     /**
      * Creates setup of main file (the code) for ESP-IDF
      * 
-     * @param outputFolder path of output folder
-     * @param mainFolder   path to subfolder for code
-     * @param name         of file
+     * @param outputFolder path for output folder
+     * @param mainFolder   path for main (sub-)folder for main code
+     * @param name         project/file name
      * @throws IOException
      */
     private static void createMainSetup(String outputFolder, String mainFolder, String name) throws IOException {
